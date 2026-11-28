@@ -4,9 +4,9 @@
 #   - cross-platform static binaries
 #   - SHA-256 checksums (artifact checksum verification)
 #   - SPDX SBOM (software bill of materials for supply-chain review)
-# SLSA provenance/attestations are NOT shipped: GitHub Attestations requires a
-# paid plan for private repos (see RELEASING.md and .github/workflows/release.yml);
-# SBOMs + checksums are the current audit evidence.
+#   - signed SLSA provenance: .github/workflows/release.yml attests every artifact in
+#     checksums.txt with actions/attest (Sigstore); scripts/install.sh verifies it
+#     with `gh attestation verify` (see RELEASING.md).
 # See RELEASING.md for the full release process.
 
 version: 2
