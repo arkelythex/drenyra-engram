@@ -108,7 +108,7 @@ bun run test core/__tests__/golden.test.ts
 
 Never "fix" a failing vector by regenerating expected values from one implementation; decide which side is wrong and fix that side. A new `contract` value needs a `case` in `TestGoldenVectorsGo`, otherwise it fails with `unknown golden contract`.
 
-On Node.js 26 the vectors `memory-rejected-reason-payload-v10`, `memory-returned-receipt-v10`, and `receipt-ed25519-v1` fail in `golden.test.ts` with an Ed25519 JWK import error (observed on Node v26.7.0, 2026-10-28; the `package` CI job pins Node 22). Run them on Node 22 before concluding a change broke them.
+The TypeScript suite runs on Node 26 (the `test` CI job) and Node 22 (the `package` CI job). Ed25519 seeds are imported as RFC 8410 PKCS#8 DER, which both versions accept; the earlier JWK import failed on Node 26 (#45).
 
 ## Documentation checks
 

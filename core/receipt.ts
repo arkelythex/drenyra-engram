@@ -223,11 +223,19 @@ export function receiptKeyId(publicKey: Uint8Array): string {
 // ──────────────────────────────────────────────
 
 /**
- * Builds an RFC 8032 private KeyObject from a 32-byte seed. Uses JWK import
- * (`d` = the seed) because OpenSSL then derives the RFC 8032 public key —
- * byte-identical with Go's `ed25519.NewKeyFromSeed`. (Node's
- * `generateKeyPairSync("ed25519", { seed })` is NOT RFC 8032 compliant and
- * must not be used for parity.)
+ * RFC 8410 PKCS#8 DER prefix for an Ed25519 private key: SEQUENCE { version 0,
+ * AlgorithmIdentifier { id-Ed25519 (1.3.101.112) }, OCTET STRING { OCTET
+ * STRING (32-byte seed) } }. The seed is appended to form the full document.
+ */
+const ED25519_PKCS8_PREFIX = Buffer.from("302e020100300506032b657004220420", "hex");
+
+/**
+ * Builds an RFC 8032 private KeyObject from a 32-byte seed. Imports the seed as
+ * RFC 8410 PKCS#8 DER so OpenSSL derives the RFC 8032 public key itself —
+ * byte-identical with Go's `ed25519.NewKeyFromSeed`. A JWK import would need
+ * the public key as `x` up front; Node 26 validates `x` against `d` and
+ * rejects a mismatch (issue #45). (Node's `generateKeyPairSync("ed25519",
+ * { seed })` is NOT RFC 8032 compliant and must not be used for parity.)
  */
 function privateKeyFromSeed(seed: Uint8Array): KeyObject {
 	const seedBytes = Buffer.from(seed);
@@ -238,13 +246,9 @@ function privateKeyFromSeed(seed: Uint8Array): KeyObject {
 		);
 	}
 	return createPrivateKey({
-		key: {
-			kty: "OKP",
-			crv: "Ed25519",
-			d: seedBytes.toString("base64url"),
-			x: seedBytes.toString("base64url"),
-		},
-		format: "jwk",
+		key: Buffer.concat([ED25519_PKCS8_PREFIX, seedBytes]),
+		format: "der",
+		type: "pkcs8",
 	});
 }
 
@@ -306,7 +310,7 @@ export interface NodeSeedSignerOptions {
 
 /**
  * The default seed-based signer: derives the RFC 8032 keypair from a
- * 32-byte seed (JWK `d` import — byte-identical with Go's
+ * 32-byte seed (RFC 8410 PKCS#8 DER import — byte-identical with Go's
  * ed25519.NewKeyFromSeed) and signs via node:crypto. No file keyring lives
  * in the in-memory mirror — callers and tests supply the seed; the keyring
  * file belongs to the Go CLI (internal/receipts).
