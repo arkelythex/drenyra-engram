@@ -17,6 +17,7 @@
 - [Environment variables](#environment-variables)
 - [CLI reference](#cli-reference)
 - [MCP tools](#mcp-tools)
+- [Agent setup](#agent-setup)
 - [HTTP API](#http-api)
 - [Scope semantics](#scope-semantics)
 - [The fiscal model](#the-fiscal-model)
@@ -47,6 +48,7 @@
 | `DRENYRA_OIDC_CLAIM_COMPANY` | `company_id` | Claim name carrying the company id |
 | `DRENYRA_DEFAULT_SCOPE` | — | Exact scope injected into MCP `initialize` metadata (`drenyra/currentContext`) — never inferred |
 | `DRENYRA_ENV` | — | Environment name; `local_dev` is required by `auth seed-local-dev` and rejected otherwise |
+| `DRENYRA_CLAUDE_BIN` | `claude` on `PATH` | Path to the Claude Code CLI that `setup claude-code` runs |
 
 OIDC applies to `serve` only. Setting any `DRENYRA_OIDC_*` variable enables it,
 and then the whole set must be valid: a partial or invalid set (for example an
@@ -99,6 +101,7 @@ drenyra-engram <command> [flags]     JSON output · exit codes 0 ok / 1 runtime 
 | `tenant list` | Operator enumeration — ids/counts only, never per-tenant content (sdd-060 Phase 1) |
 | `tenant consolidate --ruc <RUC> [--period] [--dry-run \| --apply]` | Topic-key drift within one RUC; `--apply` merges drifted chains into the canonical chain via audited supersede (sdd-060 Phase 3) |
 | `mcp` / `serve` | MCP stdio server / HTTP REST + MCP |
+| `setup claude-code [--db] [--mode] [--scope] [--no-plugin] [--print]` | Register the MCP server with Claude Code (user scope) and install the plugin through the `claude` CLI; `--print` executes nothing. See [agent setup](#agent-setup) |
 | `hook session-start` | Print the accounting memory protocol for agent session-start hooks; opens no store |
 
 There are no `get`, `get-by-topic`, or `chain` CLI commands. Those reads exist on
@@ -139,6 +142,44 @@ The same holds for the other decision tools (`accounting_judgment_confirm`,
 Protocol versions the server negotiates: see
 [compatibility](docs/COMPATIBILITY.md#mcp). Client configuration:
 [`examples/mcp/client-config.json`](examples/mcp/client-config.json).
+
+## Agent setup
+
+`drenyra-engram setup claude-code` wires Claude Code in one command. It runs
+the official `claude` CLI; it never edits Claude Code's files directly.
+
+1. `claude mcp add-json --scope user drenyra-engram <json>` registers
+   `drenyra-engram mcp --db <absolute path>` with
+   `DRENYRA_FISCAL_RUNTIME_MODE` (and `DRENYRA_DEFAULT_SCOPE` when `--scope` is
+   given).
+2. `claude plugin marketplace add arkelythex/drenyra-engram` and
+   `claude plugin install drenyra-engram@drenyra-engram` install the plugin
+   in [`plugin/claude-code`](plugin/claude-code): the `accounting-memory` skill
+   and a SessionStart hook that runs `drenyra-engram hook session-start` on
+   startup, resume, clear, and compaction.
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `--db` | `~/.drenyra-engram/engram.db` | Database; always made absolute, parent directory created `0700` |
+| `--mode` | `enforce` | Runtime mode: `enforce`, `legacy_compat`, `shadow`, `read_only` |
+| `--scope` | — | Exact company scope JSON with a period; validated like `DRENYRA_DEFAULT_SCOPE` |
+| `--no-plugin` | off | Register the MCP server only |
+| `--print` | off | Print the server JSON and the exact commands; execute nothing |
+
+Invalid flags fail with exit 2 before any side effect. A missing `claude` CLI
+(or a `DRENYRA_CLAUDE_BIN` that is not an executable) fails with exit 1 before
+anything is created; use `--print` and run the commands yourself. Re-running
+setup is safe: an existing user-scope `drenyra-engram` registration is removed
+and registered again with the new flags (project and local registrations are
+left alone), and the plugin steps are idempotent. If the new registration
+fails after the old one was removed, setup says so; fix the error and re-run.
+Each `claude` step times out after 3 minutes. Under
+`enforce`, agent writes need a `fiscalScope` binding
+([contract](contracts/fiscal-scope-v1.md)); for a local trial with synthetic
+data, pass `--mode legacy_compat` and say so.
+
+Inside Claude Code, the plugin alone installs with
+`/plugin install drenyra-engram --marketplace arkelythex/drenyra-engram`.
 
 ## HTTP API
 

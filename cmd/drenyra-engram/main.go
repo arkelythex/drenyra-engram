@@ -135,6 +135,8 @@ func run(args []string) int {
 		return cmdEncrypt(args[1:])
 	case "hook":
 		return cmdHook(args[1:])
+	case "setup":
+		return cmdSetup(args[1:])
 	case "help", "-h", "--help":
 		printUsage(os.Stdout)
 		return 0
@@ -4234,6 +4236,7 @@ Usage:
   drenyra-engram timeline <ruc> --topic <topicKey> [--period <YYYYMM>] [--db <path>]
   drenyra-engram reconstructibility <ruc> --period <YYYYMM> [--company-id <id>] [--organization <id>] [--db <path>] [--objects <dir>]   (v1-readiness G-10 read-only metric)
   drenyra-engram mcp [--db <path>]              MCP stdio server (agents)
+  drenyra-engram setup claude-code [--db <path>] [--mode <mode>] [--scope <json>] [--no-plugin] [--print]   (register the MCP server and plugin with Claude Code)
   drenyra-engram hook session-start             print the accounting memory protocol (agent session hooks)
   drenyra-engram serve [--addr <host:port>] [--token <secret>] [--db <path>]
   drenyra-engram sync --from <src-db> --to <dst-db> [--actor <name>]

@@ -54,6 +54,7 @@ drenyra-engram save --help       # surface help
 ## First run
 
 ```bash
+drenyra-engram setup claude-code # wire Claude Code: MCP server + accounting-memory plugin
 drenyra-engram mcp               # MCP stdio server (agents) — DB ./engram.db
 drenyra-engram serve             # HTTP REST /v1 + MCP /mcp on 127.0.0.1:8787
 ```

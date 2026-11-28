@@ -38,6 +38,11 @@ and this project adheres to the version policy in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- `drenyra-engram setup claude-code`: registers the MCP server with Claude Code
+  at user scope and installs the Drenyra Engram plugin through the official
+  `claude` CLI. Defaults to `~/.drenyra-engram/engram.db` and `enforce`;
+  validates every flag before any side effect; `--print` executes nothing.
+
 - Claude Code plugin and marketplace (`plugin/claude-code`,
   `.claude-plugin/marketplace.json`): the `accounting-memory` skill and a
   SessionStart hook.

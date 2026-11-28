@@ -90,7 +90,15 @@ func runCLI(t *testing.T, args ...string) (string, string, int) {
 // user config dir or environment state).
 func runCLIEnv(t *testing.T, env []string, args ...string) (string, string, int) {
 	t.Helper()
+	return runCLIEnvDir(t, "", env, args...)
+}
+
+// runCLIEnvDir is runCLIEnv with an explicit working directory (empty keeps
+// the test process's directory).
+func runCLIEnvDir(t *testing.T, dir string, env []string, args ...string) (string, string, int) {
+	t.Helper()
 	cmd := exec.Command(binPath, args...)
+	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), env...)
 	var stdout, stderr strings.Builder
 	cmd.Stdout = &stdout
