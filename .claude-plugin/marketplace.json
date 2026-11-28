@@ -1,0 +1,21 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "drenyra-engram",
+  "description": "Institutional accounting memory for AI agents: scope-first, signed, reconstructible.",
+  "owner": {
+    "name": "Arkelythex"
+  },
+  "plugins": [
+    {
+      "name": "drenyra-engram",
+      "description": "Accounting memory protocol skill and session hook for Drenyra Engram.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Arkelythex"
+      },
+      "source": "./plugin/claude-code",
+      "category": "productivity",
+      "homepage": "https://github.com/arkelythex/drenyra-engram"
+    }
+  ]
+}

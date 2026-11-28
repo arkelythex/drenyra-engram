@@ -1,0 +1,18 @@
+{
+  "description": "Drenyra Engram: load the accounting memory protocol on every session start, resume, clear, and compaction.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "drenyra-engram hook session-start",
+            "timeout": 5,
+            "statusMessage": "Loading Drenyra Engram accounting memory protocol..."
+          }
+        ]
+      }
+    ]
+  }
+}

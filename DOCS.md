@@ -99,6 +99,7 @@ drenyra-engram <command> [flags]     JSON output · exit codes 0 ok / 1 runtime 
 | `tenant list` | Operator enumeration — ids/counts only, never per-tenant content (sdd-060 Phase 1) |
 | `tenant consolidate --ruc <RUC> [--period] [--dry-run \| --apply]` | Topic-key drift within one RUC; `--apply` merges drifted chains into the canonical chain via audited supersede (sdd-060 Phase 3) |
 | `mcp` / `serve` | MCP stdio server / HTTP REST + MCP |
+| `hook session-start` | Print the accounting memory protocol for agent session-start hooks; opens no store |
 
 There are no `get`, `get-by-topic`, or `chain` CLI commands. Those reads exist on
 the HTTP (`/v1/observations/{id}`, `/v1/topic/{topicKey}`, `/v1/chain`) and MCP

@@ -1,0 +1,11 @@
+{
+  "name": "drenyra-engram",
+  "description": "Accounting memory protocol skill and session hook for Drenyra Engram.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Arkelythex"
+  },
+  "homepage": "https://github.com/arkelythex/drenyra-engram",
+  "repository": "https://github.com/arkelythex/drenyra-engram",
+  "license": "Apache-2.0"
+}
