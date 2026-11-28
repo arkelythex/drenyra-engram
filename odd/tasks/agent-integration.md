@@ -102,3 +102,10 @@ several minutes each). T3 touches no high-risk item (new command only; existing 
   Known environmental failure unchanged: 34 TS tests (`Invalid JWK OKP key`, local Node 26).
   Open human decisions: push and PR; cut a release so `install.sh | sh` → `setup claude-code` works end to end;
   release signing (enables R1-001 signature verification in the installer).
+- L13 (2026-11-28, user, verbatim): "yes autorizo todo and continue" — authorizing push and chained PRs.
+  Delivery: stacked PRs to main (each slice lands independently). Issue #76 (approved). Unpublished history was
+  rebuilt into cohesive work units in worktree `drenyra-engram-worktrees/chain`; the final tree is byte-identical
+  to the verified and reviewed `feat/agent-integration` tree (kept locally as backup). Slices:
+  #77 `8996e83` MCP schema fix (43) · #78 `ec3b1ed` lint gate (205) · #79 `b27a6f3` plugin + hook (440) ·
+  #80 `dc3069d` setup (818, size:exception: one behavior, tests travel with it) · #81 `5bc430a` installer (502,
+  size:exception) · #82 this document. Merge order #77 → #82; retarget each child to main after its parent merges.
