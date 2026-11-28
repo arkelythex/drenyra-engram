@@ -109,3 +109,8 @@ several minutes each). T3 touches no high-risk item (new command only; existing 
   #77 `8996e83` MCP schema fix (43) · #78 `ec3b1ed` lint gate (205) · #79 `b27a6f3` plugin + hook (440) ·
   #80 `dc3069d` setup (818, size:exception: one behavior, tests travel with it) · #81 `5bc430a` installer (502,
   size:exception) · #82 this document. Merge order #77 → #82; retarget each child to main after its parent merges.
+- L14: Correction of L4. The TS failures are NOT local-only: CI's `test` job fails with the same
+  `Invalid JWK OKP key` on every open PR, including unrelated dependabot #75 against main, so it is pre-existing on
+  main and not caused by this feature. Root cause (issue #45): the Ed25519 private key JWK carried the seed as both
+  `d` and `x`; Node 26 validates `x`. Fixed separately in #83 (RFC 8410 PKCS#8 DER import; TS 408/408 on Node 26,
+  golden parity green). The chain's `test` check turns green once #83 is on main and each branch is rebased.
