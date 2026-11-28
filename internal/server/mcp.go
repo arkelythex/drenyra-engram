@@ -140,19 +140,12 @@ func NewMCPServerWithDefaultScope(api *API, defaultScopeJSON string) (*MCPServer
 	if reconciliations, ok := api.Store.(ReconciliationStore); ok {
 		m.reconciliationStore = reconciliations
 	}
-	raw := strings.TrimSpace(defaultScopeJSON)
-	if raw == "" {
+	scope, set, err := ParseDefaultScope(defaultScopeJSON)
+	if err != nil {
+		return nil, err
+	}
+	if !set {
 		return m, nil // unset → null context, instructions point at the tool
-	}
-	var scope core.Scope
-	if err := json.Unmarshal([]byte(raw), &scope); err != nil {
-		return nil, fmt.Errorf("DRENYRA_DEFAULT_SCOPE: invalid JSON scope: %v", err)
-	}
-	if err := core.AssertValidScope(scope); err != nil {
-		return nil, fmt.Errorf("DRENYRA_DEFAULT_SCOPE: %v", err)
-	}
-	if scope.Kind != core.ScopeKindCompany || scope.Period == "" {
-		return nil, errors.New("DRENYRA_DEFAULT_SCOPE: the default scope must be an exact company scope with a YYYYMM period")
 	}
 	ctx, err := CurrentContextFor(context.Background(), api, scope)
 	if err != nil {
@@ -160,6 +153,29 @@ func NewMCPServerWithDefaultScope(api *API, defaultScopeJSON string) (*MCPServer
 	}
 	m.defaultContext = &ctx
 	return m, nil
+}
+
+// ParseDefaultScope validates a DRENYRA_DEFAULT_SCOPE value without touching a
+// store. Blank → (zero, false, nil). Otherwise the value must be a JSON exact
+// company scope with a YYYYMM period; any other value fails closed. It is the
+// single validation shared by the MCP server and `setup`, so a scope setup
+// accepts is one the server accepts (accessibility is still checked at start).
+func ParseDefaultScope(defaultScopeJSON string) (core.Scope, bool, error) {
+	raw := strings.TrimSpace(defaultScopeJSON)
+	if raw == "" {
+		return core.Scope{}, false, nil
+	}
+	var scope core.Scope
+	if err := json.Unmarshal([]byte(raw), &scope); err != nil {
+		return core.Scope{}, false, fmt.Errorf("DRENYRA_DEFAULT_SCOPE: invalid JSON scope: %v", err)
+	}
+	if err := core.AssertValidScope(scope); err != nil {
+		return core.Scope{}, false, fmt.Errorf("DRENYRA_DEFAULT_SCOPE: %v", err)
+	}
+	if scope.Kind != core.ScopeKindCompany || scope.Period == "" {
+		return core.Scope{}, false, errors.New("DRENYRA_DEFAULT_SCOPE: the default scope must be an exact company scope with a YYYYMM period")
+	}
+	return scope, true, nil
 }
 
 // ──────────────────────────────────────────────

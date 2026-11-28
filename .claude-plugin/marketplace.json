@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "drenyra-engram",
-      "description": "Accounting memory protocol skill and session hook for Drenyra Engram.",
+      "description": "Accounting memory protocol skill and session hook for Drenyra Engram. Pair with `drenyra-engram setup claude-code`.",
       "version": "0.1.0",
       "author": {
         "name": "Arkelythex"

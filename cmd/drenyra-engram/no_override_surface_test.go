@@ -107,6 +107,7 @@ var cliDispatchPaths = []cliPath{
 	{name: "rule history", path: []string{"rule", "history"}},
 	{name: "rule impact", path: []string{"rule", "impact"}},
 	{name: "hook session-start", path: []string{"hook", "session-start"}},
+	{name: "setup claude-code", path: []string{"setup", "claude-code"}},
 }
 
 // forbiddenCLISpellings are the normalized override-equivalent flag names. The
@@ -206,7 +207,7 @@ func TestCLICommandCatalogGuard(t *testing.T) {
 		"auth": "main.go", "keys": "main.go", "judge": "main.go", "reconcile": "main.go",
 		"verify": "main.go", "object": "main.go", "close": "main.go", "hold": "main.go",
 		"retention-policy": "main.go", "purge": "main.go", "export": "main.go",
-		"review": "main.go", "rule": "rule.go", "hook": "hook.go",
+		"review": "main.go", "rule": "rule.go", "hook": "hook.go", "setup": "setup.go",
 	}
 	for cmd, file := range groupFiles {
 		subs := dropHelp(cliSwitchCases(t, file, "cmd"+upperFirst(cmd)))

@@ -187,8 +187,18 @@ engine is refused rather than guessed at.
 
 ## For agents
 
-An agent connected over MCP should treat Engram as institutional memory with
-hard edges:
+Wire Claude Code in one command (MCP server + the accounting-memory skill and
+session hook, through the official `claude` CLI):
+
+```bash
+drenyra-engram setup claude-code            # add --print to see the commands first
+```
+
+Inside Claude Code, the plugin alone installs with
+`/plugin install drenyra-engram --marketplace arkelythex/drenyra-engram`.
+Other MCP clients: [connecting agents](docs/CONSUMING.md). The plugin loads
+these rules into every session; an agent connected over MCP should treat
+Engram as institutional memory with hard edges:
 
 1. **Always pass the exact scope.** `organizationId`, `companyId`, `ruc`, and
    `period`. Missing scope fails; a wrong scope finds nothing, by design.
