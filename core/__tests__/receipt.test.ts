@@ -13,8 +13,8 @@
  * RFC 8032 keypair and deterministic signature from the seed — Go signs and TS
  * asserts the SAME public key, payload hash, signature, envelope bytes and
  * receipt hash (and vice versa). Node's `generateKeyPairSync("ed25519",
- * { seed })` is NOT RFC 8032 compliant, so the mirror imports the seed via JWK
- * `d` (see core/receipt.ts) — that path is byte-identical with Go. The full
+ * { seed })` is NOT RFC 8032 compliant, so the mirror imports the seed as RFC
+ * 8410 PKCS#8 DER (see core/receipt.ts) — that path is byte-identical with Go. The full
  * golden vector file lands in batch 3; these constants must agree NOW.
  */
 

@@ -310,7 +310,7 @@ export interface NodeSeedSignerOptions {
 
 /**
  * The default seed-based signer: derives the RFC 8032 keypair from a
- * 32-byte seed (JWK `d` import — byte-identical with Go's
+ * 32-byte seed (RFC 8410 PKCS#8 DER import — byte-identical with Go's
  * ed25519.NewKeyFromSeed) and signs via node:crypto. No file keyring lives
  * in the in-memory mirror — callers and tests supply the seed; the keyring
  * file belongs to the Go CLI (internal/receipts).
