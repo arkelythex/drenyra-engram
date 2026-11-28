@@ -29,8 +29,8 @@ import (
 // Fixed parity seed (AC9/AC10): 32 bytes of 0x01. The SAME seed is documented
 // in core/__tests__/receipt.test.ts — both runtimes derive the identical
 // RFC 8032 keypair and signature from it. (Node's `generateKeyPairSync` seed
-// option is NOT RFC 8032 compliant — the mirror imports the seed via JWK
-// `d` instead, which re-derives the RFC 8032 public key.)
+// option is NOT RFC 8032 compliant — the mirror imports the seed as RFC 8410
+// PKCS#8 DER instead, which re-derives the RFC 8032 public key.)
 const paritySeedHex = "0101010101010101010101010101010101010101010101010101010101010101"
 
 // Pinned constants computed by the reference canonicalization + RFC 8032

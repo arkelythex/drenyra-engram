@@ -56,6 +56,13 @@ and this project adheres to the version policy in [RELEASING.md](RELEASING.md).
 
 ### Fixed
 
+- TypeScript receipt signing failed on Node 26 with `TypeError: Invalid JWK
+  OKP key`: the Ed25519 private key was imported as a JWK carrying the seed as
+  both `d` and `x`. It is now imported as RFC 8410 PKCS#8 DER, so OpenSSL
+  derives the public key itself; the Go golden vectors still match byte for
+  byte (#45). The `test` CI job now pins Node 26 explicitly; `package` keeps
+  Node 22.
+
 - **MCP `inputSchema` now matches the argument decoders.** `accounting_approve`,
   `accounting_review_detail`, `accounting_review_reject`, and
   `accounting_review_return` advertised camelCase properties (`memoryId`,
