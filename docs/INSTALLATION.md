@@ -38,7 +38,8 @@ it to a shell if your policy requires it.
 | `DRENYRA_ENGRAM_GH` | `gh` on `PATH` | The `gh` CLI to use for the provenance check |
 
 To check a manually downloaded archive:
-`gh attestation verify drenyra-engram_<version>_<os>_<arch>.tar.gz -R arkelythex/drenyra-engram`.
+`gh attestation verify drenyra-engram_<version>_<os>_<arch>.tar.gz -R arkelythex/drenyra-engram --signer-workflow arkelythex/drenyra-engram/.github/workflows/release.yml`.
+The installer pins the same signer workflow.
 
 On Windows, use the `.zip` from [release binaries](#release-binaries).
 

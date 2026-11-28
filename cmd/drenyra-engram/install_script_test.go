@@ -404,9 +404,13 @@ func TestInstallScriptVerifiesProvenanceWhenGHAuthenticated(t *testing.T) {
 	}
 	assertInstalled(t, dir)
 	calls := ghCalls(t, log)
-	want := fmt.Sprintf("attestation verify drenyra-engram_1.2.3_%s_%s.tar.gz -R arkelythex/drenyra-engram", runtime.GOOS, runtime.GOARCH)
+	want := fmt.Sprintf("attestation verify drenyra-engram_1.2.3_%s_%s.tar.gz -R arkelythex/drenyra-engram"+
+		" --signer-workflow arkelythex/drenyra-engram/.github/workflows/release.yml --hostname github.com", runtime.GOOS, runtime.GOARCH)
 	if !strings.Contains(calls, want) {
 		t.Fatalf("gh calls = %q, want %q", calls, want)
+	}
+	if !strings.Contains(calls, "auth status --hostname github.com") {
+		t.Fatalf("gh auth must be checked for github.com only, calls %q", calls)
 	}
 	if !strings.Contains(stderr, "verified signed provenance") {
 		t.Fatalf("stderr must report the verified provenance, got %q", stderr)
@@ -472,10 +476,15 @@ func TestInstallScriptProvenanceOffAndInvalidMode(t *testing.T) {
 	}
 	assertInstalled(t, dir)
 
+	fresh := newFakeRelease(t, validChecksums)
+	gh2, log2 := fakeGH(t, 0, 0)
 	dir2 := filepath.Join(t.TempDir(), "bin")
-	_, stderr, code = runInstaller(t, rel, dir2, "DRENYRA_ENGRAM_VERSION=1.2.3", "DRENYRA_ENGRAM_VERIFY_PROVENANCE=maybe")
+	_, stderr, code = runInstaller(t, fresh, dir2, "DRENYRA_ENGRAM_VERSION=1.2.3", "DRENYRA_ENGRAM_GH="+gh2, "DRENYRA_ENGRAM_VERIFY_PROVENANCE=maybe")
 	if code != 1 || !strings.Contains(stderr, "DRENYRA_ENGRAM_VERIFY_PROVENANCE must be auto, required, or off") {
 		t.Fatalf("invalid mode: exit %d stderr %q", code, stderr)
+	}
+	if len(fresh.requested()) != 0 || ghCalls(t, log2) != "" {
+		t.Fatalf("an invalid mode must fail before any download or gh call: requests %v, gh %q", fresh.requested(), ghCalls(t, log2))
 	}
 	assertNotInstalled(t, dir2)
 }

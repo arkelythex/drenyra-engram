@@ -27,6 +27,7 @@ version="${DRENYRA_ENGRAM_VERSION:-}"
 provenance="${DRENYRA_ENGRAM_VERIFY_PROVENANCE:-auto}"
 gh_cli="${DRENYRA_ENGRAM_GH:-gh}"
 repo="arkelythex/drenyra-engram"
+signer_workflow="$repo/.github/workflows/release.yml"
 
 say() { printf 'drenyra-engram install: %s\n' "$*" >&2; }
 die() {
@@ -102,18 +103,20 @@ actual=$(sha256 "$tmp/$archive")
 # the Sigstore-signed SLSA provenance proves the archive was built by this
 # repository's release workflow.
 gh_ready=false
-if [ "$provenance" != off ] && command -v "$gh_cli" >/dev/null 2>&1 && "$gh_cli" auth status >/dev/null 2>&1; then
+if [ "$provenance" != off ] && command -v "$gh_cli" >/dev/null 2>&1 && "$gh_cli" auth status --hostname github.com >/dev/null 2>&1; then
 	gh_ready=true
 fi
 if [ "$gh_ready" = true ]; then
-	if ! verify_out=$(cd "$tmp" && "$gh_cli" attestation verify "$archive" -R "$repo" 2>&1); then
+	# Pin the signer to the release workflow, not just the repository.
+	if ! verify_out=$(cd "$tmp" && "$gh_cli" attestation verify "$archive" -R "$repo" \
+		--signer-workflow "$signer_workflow" --hostname github.com 2>&1); then
 		die "provenance verification failed for $archive: $verify_out"
 	fi
 	say "verified signed provenance for $archive"
 elif [ "$provenance" = required ]; then
 	die "DRENYRA_ENGRAM_VERIFY_PROVENANCE=required requires an authenticated gh CLI ($gh_cli)"
 elif [ "$provenance" = auto ]; then
-	say "provenance not verified (no authenticated gh CLI); checksum verified. To check it: gh attestation verify $archive -R $repo"
+	say "provenance not verified (no gh CLI authenticated to github.com); checksum verified. To check it: gh attestation verify $archive -R $repo --signer-workflow $signer_workflow"
 fi
 
 tar -xzf "$tmp/$archive" -C "$tmp" drenyra-engram || die "archive $archive does not contain drenyra-engram"
