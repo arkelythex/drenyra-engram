@@ -38,6 +38,12 @@ and this project adheres to the version policy in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- Claude Code plugin and marketplace (`plugin/claude-code`,
+  `.claude-plugin/marketplace.json`): the `accounting-memory` skill and a
+  SessionStart hook.
+- `drenyra-engram hook session-start`: prints the accounting memory protocol
+  for agent session-start hooks; opens no store.
+
 - `golangci-lint` gate (`.golangci.yml`, Go Lint CI job) with a zero-issue
   baseline.
 

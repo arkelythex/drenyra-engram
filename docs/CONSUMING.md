@@ -27,6 +27,18 @@ takes identity only from an authenticated session and fails closed with
 `AUTHENTICATION_REQUIRED` on stdio. Protocol versions and client notes:
 [COMPATIBILITY.md](COMPATIBILITY.md#mcp).
 
+### Claude Code plugin
+
+The [Claude Code plugin](../plugin/claude-code) ships the `accounting-memory`
+skill and a SessionStart hook that runs `drenyra-engram hook session-start`,
+loading the accounting memory protocol on every startup, resume, clear, and
+compaction. Register the MCP server as for any stdio client, then install the
+plugin inside Claude Code:
+
+```text
+/plugin install drenyra-engram --marketplace arkelythex/drenyra-engram
+```
+
 ### Claude Desktop
 
 `claude_desktop_config.json`:
