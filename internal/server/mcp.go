@@ -2943,7 +2943,13 @@ func mustJSON(value any) string {
 // JSON schema helpers (MCP inputSchema)
 // ──────────────────────────────────────────────
 
+// objectSchema builds an object inputSchema. A nil props map becomes an empty
+// object: MCP clients (Claude Code) reject the whole tools/list catalog when a
+// single tool advertises "properties": null.
 func objectSchema(props map[string]any, required ...string) map[string]any {
+	if props == nil {
+		props = map[string]any{}
+	}
 	schema := map[string]any{"type": "object", "properties": props}
 	if len(required) > 0 {
 		schema["required"] = required

@@ -99,3 +99,34 @@ func sampleForSchema(schema map[string]any) any {
 		return map[string]any{}
 	}
 }
+
+// TestMCPInputSchemasAreClientValid pins what real MCP clients enforce on
+// tools/list: every inputSchema is a JSON object of type "object" whose
+// "properties" is a JSON object, never null. Claude Code rejects the WHOLE
+// catalog when a single tool advertises "properties": null, which left every
+// tool unusable (found by a real `setup claude-code` smoke run).
+func TestMCPInputSchemasAreClientValid(t *testing.T) {
+	m, _ := newTestMCP(t)
+	list := call(t, m, 1, "tools/list", map[string]any{})
+	if list.Error != nil {
+		t.Fatalf("tools/list: %+v", list.Error)
+	}
+	var catalog struct {
+		Tools []struct {
+			Name        string                     `json:"name"`
+			InputSchema map[string]json.RawMessage `json:"inputSchema"`
+		} `json:"tools"`
+	}
+	if err := json.Unmarshal(list.Result, &catalog); err != nil {
+		t.Fatalf("decode tools/list: %v", err)
+	}
+	for _, tool := range catalog.Tools {
+		if string(tool.InputSchema["type"]) != `"object"` {
+			t.Errorf("%s: inputSchema.type = %s, want \"object\"", tool.Name, tool.InputSchema["type"])
+		}
+		props := strings.TrimSpace(string(tool.InputSchema["properties"]))
+		if !strings.HasPrefix(props, "{") {
+			t.Errorf("%s: inputSchema.properties = %q, want a JSON object", tool.Name, props)
+		}
+	}
+}

@@ -56,6 +56,12 @@ and this project adheres to the version policy in [RELEASING.md](RELEASING.md).
 
 ### Fixed
 
+- MCP `tools/list` advertised `"inputSchema": {"properties": null}` for
+  `engram_doctor`, `engram_relations`, `engram_transitions`, and
+  `accounting_doctor`. Claude Code rejects the whole catalog on that, so no tool
+  was usable from it. Argument-free tools now advertise `"properties": {}`;
+  `TestMCPInputSchemasAreClientValid` pins it.
+
 - **MCP `inputSchema` now matches the argument decoders.** `accounting_approve`,
   `accounting_review_detail`, `accounting_review_reject`, and
   `accounting_review_return` advertised camelCase properties (`memoryId`,
