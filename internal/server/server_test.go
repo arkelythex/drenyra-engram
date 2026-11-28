@@ -74,28 +74,6 @@ func newTestAPIPathMode(t *testing.T, mode string) (*API, string, *store.SQLiteS
 	return New(st, "test"), path, st
 }
 
-// reopenTestAPIMode closes st and reopens the SAME underlying SQLite file
-// under a DIFFERENT DRENYRA_FISCAL_RUNTIME_MODE, returning a fresh API
-// wrapping the reopened store. See internal/store's reopenTestStoreMode doc
-// comment: FiscalRuntimeMode is resolved once per Open and frozen for that
-// handle's lifetime, and no single mode permits both a legacy-class and a
-// v1-class protected write, so a test whose single logical dataset needs
-// both closes and reopens the identical file under the mode each phase
-// needs.
-func reopenTestAPIMode(t *testing.T, st *store.SQLiteStore, path, mode string) (*API, *store.SQLiteStore) {
-	t.Helper()
-	if err := st.Close(); err != nil {
-		t.Fatalf("close test store before reopen: %v", err)
-	}
-	t.Setenv("DRENYRA_FISCAL_RUNTIME_MODE", mode)
-	ns, err := store.Open(path)
-	if err != nil {
-		t.Fatalf("reopen test store (mode=%s): %v", mode, err)
-	}
-	t.Cleanup(func() { _ = ns.Close() })
-	return New(ns, "test"), ns
-}
-
 // testScope builds a company scope for a RUC within the test organization.
 func testScope(ruc string) core.Scope {
 	return core.Scope{

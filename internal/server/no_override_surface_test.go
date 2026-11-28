@@ -158,7 +158,7 @@ func walkRequestType(t reflect.Type, seen map[reflect.Type]bool, visit func(f re
 	if t == nil {
 		return
 	}
-	for t.Kind() == reflect.Ptr || t.Kind() == reflect.Slice || t.Kind() == reflect.Array || t.Kind() == reflect.Map {
+	for t.Kind() == reflect.Pointer || t.Kind() == reflect.Slice || t.Kind() == reflect.Array || t.Kind() == reflect.Map {
 		t = t.Elem()
 	}
 	if t.Kind() != reflect.Struct {

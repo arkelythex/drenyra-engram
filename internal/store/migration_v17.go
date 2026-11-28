@@ -27,7 +27,6 @@ package store
 import (
 	"context"
 	"database/sql"
-	"errors"
 	"fmt"
 	"strings"
 )
@@ -95,8 +94,3 @@ func migrateV16ToV17(db *sql.DB) error {
 	committed = true
 	return nil
 }
-
-// errConfidenceRequired is the surfaced trigger error for a NULL-confidence
-// write that bypassed core validation (defense in depth; not an exported API
-// code — the Go layer reports the SQLite RAISE message verbatim).
-var errConfidenceRequired = errors.New("CONFIDENCE_REQUIRED")

@@ -153,7 +153,7 @@ func TestComputeContentHash(t *testing.T) {
 	if hashA != hashB {
 		t.Fatalf("content hash must not depend on id/status/recordedAt/revision: %s != %s", hashA, hashB)
 	}
-	if ComputeContentHash(a) != ComputeContentHash(a) {
+	if first, second := ComputeContentHash(a), ComputeContentHash(a); first != second {
 		t.Fatal("content hash must be deterministic (same input → same hash)")
 	}
 

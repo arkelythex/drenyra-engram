@@ -187,7 +187,9 @@ func CrossTenantProbesAt(corpus []core.AccountingMemory, perYear int) []LabeledQ
 func memYear(mem core.AccountingMemory) int {
 	if len(mem.Scope.Period) >= 4 {
 		var y int
-		fmt.Sscanf(mem.Scope.Period[:4], "%d", &y)
+		if _, err := fmt.Sscanf(mem.Scope.Period[:4], "%d", &y); err != nil {
+			return 0
+		}
 		return y
 	}
 	return 0

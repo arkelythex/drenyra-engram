@@ -289,18 +289,18 @@ func TestCLIVerifyMemoryRemovedEvidence(t *testing.T) {
 	id := verifySaveCLI(t, env, db)
 
 	// Baseline: the fresh memory verifies clean.
-	stdout, stderr, code := runCLIEnv(t, env, "verify", "memory", id, "--db", db)
+	_, stderr, code := runCLIEnv(t, env, "verify", "memory", id, "--db", db)
 	if code != 0 {
 		t.Fatalf("baseline verify exit = %d, want 0; stderr=%q", code, stderr)
 	}
 
 	// Link evidence through the CLI (mints an evidence_linked receipt); the
 	// memory still verifies clean.
-	stdout, stderr, code = runCLIEnv(t, env, "link-evidence", id, "--ref", "xml:FA01-0001", "--ruc", cliRucA, "--period", "202401", "--db", db)
+	_, stderr, code = runCLIEnv(t, env, "link-evidence", id, "--ref", "xml:FA01-0001", "--ruc", cliRucA, "--period", "202401", "--db", db)
 	if code != 0 {
 		t.Fatalf("link-evidence failed (exit %d): %s", code, stderr)
 	}
-	stdout, stderr, code = runCLIEnv(t, env, "verify", "memory", id, "--db", db)
+	_, stderr, code = runCLIEnv(t, env, "verify", "memory", id, "--db", db)
 	if code != 0 {
 		t.Fatalf("verify after link exit = %d, want 0; stderr=%q", code, stderr)
 	}
@@ -319,7 +319,7 @@ func TestCLIVerifyMemoryRemovedEvidence(t *testing.T) {
 	// The verification now FAILS the evidence-availability layer: exit 1, but
 	// the report is still emitted as JSON and ends with NOT ASSERTED (a layer
 	// failure is evidence, never a store error — design §6).
-	stdout, stderr, code = runCLIEnv(t, env, "verify", "memory", id, "--db", db)
+	stdout, stderr, code := runCLIEnv(t, env, "verify", "memory", id, "--db", db)
 	if code != 1 {
 		t.Fatalf("verify after removal exit = %d, want 1; stderr=%q", code, stderr)
 	}
@@ -353,7 +353,7 @@ func TestCLIVerifyJudgment(t *testing.T) {
 	proposed := proposeJudgmentCLI(t, db, fromID, toID)
 	hash := judgmentHashCLI(t, db, proposed.JudgmentID)
 
-	stdout, stderr, code := runCLIEnv(t, sessionEnv,
+	_, stderr, code := runCLIEnv(t, sessionEnv,
 		"judge", "confirm", proposed.JudgmentID,
 		"--resolution", "el mayor y el SIRE concilian tras el ajuste por comprobante tardio",
 		"--expected-hash", hash, "--db", db)
@@ -361,7 +361,7 @@ func TestCLIVerifyJudgment(t *testing.T) {
 		t.Fatalf("judge confirm failed (exit %d): %s", code, stderr)
 	}
 
-	stdout, stderr, code = runCLIEnv(t, env, "verify", "judgment", proposed.JudgmentID, "--db", db)
+	stdout, stderr, code := runCLIEnv(t, env, "verify", "judgment", proposed.JudgmentID, "--db", db)
 	if code != 0 {
 		t.Fatalf("verify judgment exit = %d, want 0; stderr=%q", code, stderr)
 	}

@@ -1,0 +1,40 @@
+# golangci-lint v2 configuration — the Go static-analysis gate (CI job
+# "Go Lint" in .github/workflows/go.yml). Run locally with:
+#   golangci-lint run ./...
+# The baseline is zero issues: fix findings instead of growing exclusions, and
+# justify any new exclusion here.
+version: "2"
+
+linters:
+  default: standard # errcheck, govet, ineffassign, staticcheck, unused
+  settings:
+    errcheck:
+      exclude-functions:
+        # Usage and diagnostic text written to the terminal; a failed terminal
+        # write has no recovery path and never affects stored data.
+        - fmt.Fprint
+        - fmt.Fprintf
+        - fmt.Fprintln
+    staticcheck:
+      checks:
+        - all
+        # golangci-lint v2 defaults (doc-comment and naming style checks).
+        - -ST1000
+        - -ST1003
+        - -ST1016
+        - -ST1020
+        - -ST1021
+        - -ST1022
+        # Quick-fix suggestions (De Morgan, tagged switch, embedded selectors):
+        # style preferences, not defects.
+        - -QF1001
+        - -QF1003
+        - -QF1008
+        # Canonical encoders spell out every field in a struct literal on
+        # purpose: the literal is the reviewed canonical field set, and a type
+        # conversion would silently follow future field changes.
+        - -S1016
+
+formatters:
+  enable:
+    - gofmt

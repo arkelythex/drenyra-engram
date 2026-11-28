@@ -51,11 +51,10 @@ type policyDecision struct {
 // policyCase is one named row of the consolidated matrix. EC-2: every row name
 // carries the (policy / role / action / effect) triple.
 type policyCase struct {
-	name          string
-	policyVersion string
-	authorize     func(t *testing.T) policyDecision
-	allowed       bool
-	reasonCode    string
+	name       string
+	authorize  func(t *testing.T) policyDecision
+	allowed    bool
+	reasonCode string
 }
 
 func approveDecision(d authz.Decision) policyDecision {

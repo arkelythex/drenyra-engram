@@ -50,7 +50,10 @@ var (
 // t.Setenv("DRENYRA_FISCAL_RUNTIME_MODE", "enforce") before the relevant
 // runCLIEnv call — see cmd/drenyra-engram/fiscal_scope_test.go.
 func TestMain(m *testing.M) {
-	os.Setenv("DRENYRA_FISCAL_RUNTIME_MODE", "legacy_compat")
+	if err := os.Setenv("DRENYRA_FISCAL_RUNTIME_MODE", "legacy_compat"); err != nil {
+		fmt.Fprintf(os.Stderr, "set runtime mode: %v\n", err)
+		os.Exit(1)
+	}
 	root, err := filepath.Abs(filepath.Join("..", ".."))
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "resolve repo root: %v\n", err)
@@ -509,7 +512,10 @@ func TestCLILifecycleRoundTrip(t *testing.T) {
 	}
 
 	idB := saveViaCLI(t, db, fixturePath(t, "b.json"))
-	stdout, _, code = runTransition(t, db, "supersede", idA, "--target", idB, "--actor", "maria.torres")
+	stdout, stderr, code = runTransition(t, db, "supersede", idA, "--target", idB, "--actor", "maria.torres")
+	if code != 0 {
+		t.Fatalf("supersede failed (exit %d): %s", code, stderr)
+	}
 	var superseded supersedeOutput
 	if err := json.Unmarshal([]byte(stdout), &superseded); err != nil {
 		t.Fatalf("supersede output not JSON: %v\n%s", err, stdout)

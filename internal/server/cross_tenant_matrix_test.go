@@ -109,8 +109,6 @@ type operationState struct {
 	holdID     string
 	fromID     string
 	toID       string
-	revision   int
-	periodClos bool // a period_closures row exists under A
 }
 
 // crossTenantFixture owns ONE fresh in-memory store and TWO exact company
@@ -163,24 +161,6 @@ func serializedForLeakCheck(v any) string {
 		return string(raw)
 	}
 	return strings.TrimSpace(strings.TrimPrefix(strings.TrimSuffix(strings.TrimSpace(reflect.ValueOf(v).String()), "}"), "{"))
-}
-
-// assertNoTenantALeak fails the row when any tenant-A identifier (scope tuple
-// or seeded resource id) appears in the serialized result or error — foreign
-// existence/data must never be disclosed (FR-Q.3).
-func assertNoTenantALeak(t *testing.T, result any, err error, s operationState, scopeA core.Scope) {
-	t.Helper()
-	for _, id := range tenantAIdentifiers(s, scopeA) {
-		if id == "" {
-			continue
-		}
-		if strings.Contains(serializedForLeakCheck(result), id) {
-			t.Fatalf("result leaks tenant-A identifier %q: %s", id, serializedForLeakCheck(result))
-		}
-		if err != nil && strings.Contains(err.Error(), id) {
-			t.Fatalf("error leaks tenant-A identifier %q: %v", id, err)
-		}
-	}
 }
 
 // apiOperationCase is one catalog row (design §Q): the canonical API method,

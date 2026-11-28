@@ -108,7 +108,8 @@ func (s *SQLiteStore) ClassifyFiscalSubject(ctx context.Context, subjectType, su
 	if err != nil {
 		return FiscalScopeUnverifiable, err
 	}
-	defer rows.Close()
+	// Iteration errors surface through rows.Err below; Close only releases.
+	defer func() { _ = rows.Close() }()
 	count := 0
 	for rows.Next() {
 		count++
