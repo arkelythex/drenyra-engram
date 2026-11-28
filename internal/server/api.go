@@ -525,7 +525,7 @@ type TransitionOutput struct {
 // provenance, never an artificial relation.
 func (a *API) Approve(memoryID string, actor core.Source) (core.AccountingMemory, error) {
 	return a.gatedTransition(memoryID, actor, func(m *core.AccountingMemory, src core.Source) error {
-		return core.Approve(m, src)
+		return core.Approve(m, src) //nolint:staticcheck // SA1019: the deprecated v0.3 gate stays for v0.3 consumers only (ADR-003); authenticated approval never reaches it.
 	})
 }
 

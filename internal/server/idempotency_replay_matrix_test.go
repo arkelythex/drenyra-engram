@@ -118,7 +118,6 @@ type replayFixture struct {
 	reconciliationHash string
 
 	objectID   string
-	policy     core.RetentionPolicy
 	scope      core.Scope
 	h          string
 	hRequested string
@@ -2117,16 +2116,6 @@ func matrixPurgeApproveAssert(t *testing.T, f replayFixture, first, replay repla
 	}
 	if replayResult.Approval.ApprovalID != firstResult.Approval.ApprovalID {
 		t.Fatalf("purge approve replay outcome = %+v, want the stored outcome %+v", replayResult, firstResult)
-	}
-}
-
-func matrixMCPPurgeApproveInvoke(f replayFixture) replayInvocation {
-	return replayInvocation{
-		mcpTool: "accounting_purge_approve",
-		mcpArgs: map[string]any{
-			"request_id": f.requestID, "expected_lifecycle_hash": f.hRequested,
-			"reason": "verified against the reviewed snapshot", "request_id_key": f.key,
-		},
 	}
 }
 

@@ -60,7 +60,11 @@ func TestMigrationV18IsAdditiveAndFailsClosed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer s.Close()
+	defer func() {
+		if err := s.Close(); err != nil {
+			t.Errorf("close store: %v", err)
+		}
+	}()
 	var after string
 	if err := s.db.QueryRow(`SELECT ruc||envelope_hash FROM observations WHERE id=?`, id).Scan(&after); err != nil || after != before {
 		t.Fatalf("legacy row changed: %v", err)

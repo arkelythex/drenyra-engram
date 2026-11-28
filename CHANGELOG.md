@@ -38,6 +38,9 @@ and this project adheres to the version policy in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- `golangci-lint` gate (`.golangci.yml`, Go Lint CI job) with a zero-issue
+  baseline.
+
 - **Schema v18 (additive).** `fiscal_scope_bindings` and `fiscal_binding_links`
   tables. The tagged `v0.9.0` engine is schema v17.
 - **Fiscal operation scope binding v1.** A ten-element, canonically hashed

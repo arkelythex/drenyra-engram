@@ -193,7 +193,7 @@ func TestCLIReviewReturnHappyPath(t *testing.T) {
 	}
 
 	// The returned revision stays visible with status "returned" (non-terminal).
-	stdout, stderr, code = runCLI(t, "review", "detail", id, "--ruc", cliRucA, "--period", "202401", "--db", db)
+	_, stderr, code = runCLI(t, "review", "detail", id, "--ruc", cliRucA, "--period", "202401", "--db", db)
 	if code != 1 || !strings.Contains(stderr, "pending_review") {
 		t.Fatalf("detail of a returned memory: exit %d stderr %q, want 1 (review detail requires pending_review)", code, stderr)
 	}

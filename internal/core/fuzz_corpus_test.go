@@ -84,23 +84,6 @@ func decodeCorpusFile(data []byte) ([]byte, error) {
 	return []byte(raw), nil
 }
 
-// mustReadCorpusSeedDir lists the committed entries of a core corpus target.
-func mustReadCorpusSeedDir(t testing.TB, target string) []string {
-	t.Helper()
-	entries, err := os.ReadDir(coreCorpusDir(target))
-	if err != nil {
-		t.Fatalf("corpus dir %s unreadable: %v", coreCorpusDir(target), err)
-	}
-	out := make([]string, 0, len(entries))
-	for _, e := range entries {
-		if e.IsDir() {
-			continue
-		}
-		out = append(out, e.Name())
-	}
-	return out
-}
-
 // TestFuzzCoreCorpusManifestNeverDeleted freezes the committed corpus and
 // proves every entry still passes the frozen invariants (spec FR-2 / AC-2:
 // corpus entries are permanent regressions — deleting one turns CI red). The

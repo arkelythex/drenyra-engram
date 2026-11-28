@@ -85,7 +85,7 @@ func checkReceiptInvariants(t testing.TB, p ReceiptPayload) {
 		if !bytes.Equal(b1, CompleteReceiptBytes(envelope)) {
 			t.Fatalf("non-deterministic complete receipt bytes for version %q", version)
 		}
-		if ReceiptHash(envelope) != ReceiptHash(envelope) {
+		if first, second := ReceiptHash(envelope), ReceiptHash(envelope); first != second {
 			t.Fatalf("non-deterministic receipt hash for version %q", version)
 		}
 	}

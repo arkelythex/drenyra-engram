@@ -50,6 +50,7 @@ cd drenyra-engram
 go build ./...
 go vet ./...
 gofmt -l internal/ cmd/      # must print nothing
+golangci-lint run ./...      # must report 0 issues (.golangci.yml)
 go test ./... -count=1
 ```
 
@@ -63,7 +64,7 @@ bun run typecheck       # tsc --noEmit
 bun run test            # vitest run
 ```
 
-CI runs the same commands: `.github/workflows/go.yml` (format, build + vet, tests, race detector) and `.github/workflows/ci.yml` (typecheck, tests, package verification), plus a bounded fuzz gate (`make fuzz-ci`, `.github/workflows/fuzz.yml`). Before a release-affecting change to the TypeScript package, also run `bun run verify:package`.
+CI runs the same commands: `.github/workflows/go.yml` (format, build + vet, lint, tests, race detector) and `.github/workflows/ci.yml` (typecheck, tests, package verification), plus a bounded fuzz gate (`make fuzz-ci`, `.github/workflows/fuzz.yml`). Before a release-affecting change to the TypeScript package, also run `bun run verify:package`.
 
 > The race detector run is not part of the quick loop: `internal/store` takes several minutes under `-race`. Let CI run it, or run it for the package you changed.
 

@@ -72,11 +72,9 @@ func (s *SQLiteStore) TenantList(ctx context.Context) (core.TenantListResult, er
 		if orgID == "" && companyID == "" {
 			continue // never surface empty-scope rows
 		}
-		idx, ok := tenantIdx[orgID]
-		if !ok {
+		if _, ok := tenantIdx[orgID]; !ok {
 			result.Tenants = append(result.Tenants, core.TenantSummary{OrganizationID: orgID, Companies: []core.TenantCompany{}})
-			idx = len(result.Tenants) - 1
-			tenantIdx[orgID] = idx
+			tenantIdx[orgID] = len(result.Tenants) - 1
 		}
 		key := [2]string{orgID, companyID}
 		companyCount[key] += count
