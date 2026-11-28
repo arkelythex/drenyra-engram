@@ -34,7 +34,7 @@ it to a shell if your policy requires it.
 | `DRENYRA_ENGRAM_VERSION` | latest release | Version to install, for example `0.9.0` |
 | `DRENYRA_ENGRAM_INSTALL_DIR` | `~/.local/bin` | Target directory |
 | `DRENYRA_ENGRAM_RELEASE_BASE` | GitHub releases page | Releases URL (HTTPS only), for mirrors |
-| `DRENYRA_ENGRAM_VERIFY_PROVENANCE` | `auto` | `auto`: verify when `gh` is installed and authenticated, otherwise say it was skipped; `required`: `gh` must verify it; `off`: skip |
+| `DRENYRA_ENGRAM_VERIFY_PROVENANCE` | `auto` | `auto`: verify when `gh` is installed and authenticated, otherwise say it was skipped; `required`: `gh` must verify it; `off`: skip. Releases before v0.9.0 carry no provenance: `auto` installs them on the checksum alone and says so, `required` refuses them |
 | `DRENYRA_ENGRAM_GH` | `gh` on `PATH` | The `gh` CLI to use for the provenance check |
 
 To check a manually downloaded archive:

@@ -63,8 +63,14 @@ func releaseArchive(t *testing.T) []byte {
 // archive bytes to the checksums.txt body.
 func newFakeRelease(t *testing.T, checksums func(archiveName string, archive []byte) string) *fakeRelease {
 	t.Helper()
+	return newFakeReleaseVersion(t, "1.2.3", checksums)
+}
+
+// newFakeReleaseVersion serves the given version for the host OS/arch.
+func newFakeReleaseVersion(t *testing.T, version string, checksums func(archiveName string, archive []byte) string) *fakeRelease {
+	t.Helper()
 	archive := releaseArchive(t)
-	name := fmt.Sprintf("drenyra-engram_1.2.3_%s_%s.tar.gz", runtime.GOOS, runtime.GOARCH)
+	name := fmt.Sprintf("drenyra-engram_%s_%s_%s.tar.gz", version, runtime.GOOS, runtime.GOARCH)
 	sums := checksums(name, archive)
 	rel := &fakeRelease{}
 	rel.server = httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
@@ -73,12 +79,12 @@ func newFakeRelease(t *testing.T, checksums func(archiveName string, archive []b
 		rel.mu.Unlock()
 		switch req.URL.Path {
 		case "/releases/latest":
-			http.Redirect(w, req, "/releases/tag/v1.2.3", http.StatusFound)
-		case "/releases/tag/v1.2.3":
+			http.Redirect(w, req, "/releases/tag/v"+version, http.StatusFound)
+		case "/releases/tag/v" + version:
 			_, _ = w.Write([]byte("release page"))
-		case "/releases/download/v1.2.3/" + name:
+		case "/releases/download/v" + version + "/" + name:
 			_, _ = w.Write(archive)
-		case "/releases/download/v1.2.3/checksums.txt":
+		case "/releases/download/v" + version + "/checksums.txt":
 			_, _ = w.Write([]byte(sums))
 		default:
 			http.NotFound(w, req)
@@ -425,7 +431,8 @@ func TestInstallScriptFailedProvenanceInstallsNothing(t *testing.T) {
 			gh, _ := fakeGH(t, 0, 1)
 			dir := filepath.Join(t.TempDir(), "bin")
 			_, stderr, code := runInstaller(t, rel, dir, "DRENYRA_ENGRAM_VERSION=1.2.3", "DRENYRA_ENGRAM_GH="+gh, "DRENYRA_ENGRAM_VERIFY_PROVENANCE="+mode)
-			if code != 1 || !strings.Contains(stderr, "provenance verification failed") || !strings.Contains(stderr, "fake verification failure") {
+			if code != 1 || !strings.Contains(stderr, "provenance verification failed") || !strings.Contains(stderr, "fake verification failure") ||
+				!strings.Contains(stderr, "DRENYRA_ENGRAM_VERIFY_PROVENANCE=off") {
 				t.Fatalf("exit %d stderr %q, want a fail-closed provenance error relaying gh output", code, stderr)
 			}
 			assertNotInstalled(t, dir)
@@ -487,4 +494,43 @@ func TestInstallScriptProvenanceOffAndInvalidMode(t *testing.T) {
 		t.Fatalf("an invalid mode must fail before any download or gh call: requests %v, gh %q", fresh.requested(), ghCalls(t, log2))
 	}
 	assertNotInstalled(t, dir2)
+}
+
+// Releases before v0.9.0 were published before signed provenance existed;
+// auto mode must still install them (checksum verified), required must not.
+func TestInstallScriptPreProvenanceReleases(t *testing.T) {
+	skipUnlessInstallerHost(t)
+	for _, tc := range []struct {
+		mode    string
+		code    int
+		message string
+	}{
+		{"auto", 0, "published before signed provenance"},
+		{"required", 1, "has no signed provenance"},
+	} {
+		t.Run(tc.mode, func(t *testing.T) {
+			rel := newFakeReleaseVersion(t, "0.2.1", validChecksums)
+			gh, log := fakeGH(t, 0, 1)
+			dir := filepath.Join(t.TempDir(), "bin")
+			_, stderr, code := runInstaller(t, rel, dir, "DRENYRA_ENGRAM_VERSION=0.2.1", "DRENYRA_ENGRAM_GH="+gh, "DRENYRA_ENGRAM_VERIFY_PROVENANCE="+tc.mode)
+			if code != tc.code || !strings.Contains(stderr, tc.message) {
+				t.Fatalf("exit %d stderr %q, want exit %d and %q", code, stderr, tc.code, tc.message)
+			}
+			if strings.Contains(ghCalls(t, log), "attestation") {
+				t.Fatalf("a pre-provenance release must not be sent to gh attestation verify, calls %q", ghCalls(t, log))
+			}
+			if tc.code == 0 {
+				assertInstalled(t, dir)
+			} else {
+				assertNotInstalled(t, dir)
+			}
+		})
+	}
+	// 0.10.0 sorts after 0.9.0 and must be verified, not treated as 0.1.x.
+	rel := newFakeReleaseVersion(t, "0.10.0", validChecksums)
+	gh, log := fakeGH(t, 0, 0)
+	dir := filepath.Join(t.TempDir(), "bin")
+	if _, stderr, code := runInstaller(t, rel, dir, "DRENYRA_ENGRAM_VERSION=0.10.0", "DRENYRA_ENGRAM_GH="+gh); code != 0 || !strings.Contains(ghCalls(t, log), "attestation verify") {
+		t.Fatalf("0.10.0 must be verified: exit %d stderr %q calls %q", code, stderr, ghCalls(t, log))
+	}
 }

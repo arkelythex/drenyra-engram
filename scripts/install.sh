@@ -102,17 +102,29 @@ actual=$(sha256 "$tmp/$archive")
 # The checksum proves integrity against checksums.txt from the same release;
 # the Sigstore-signed SLSA provenance proves the archive was built by this
 # repository's release workflow.
+# Releases before v0.9.0 were published before the release workflow attested
+# artifacts, so they carry no provenance to verify.
+pre_provenance=false
+case "$version" in
+0.[0-8].* | 0.[0-8]) pre_provenance=true ;;
+esac
 gh_ready=false
-if [ "$provenance" != off ] && command -v "$gh_cli" >/dev/null 2>&1 && "$gh_cli" auth status --hostname github.com >/dev/null 2>&1; then
+if [ "$pre_provenance" = true ]; then
+	[ "$provenance" != required ] || die "drenyra-engram $version has no signed provenance (published before v0.9.0); DRENYRA_ENGRAM_VERIFY_PROVENANCE=required cannot be met"
+	[ "$provenance" = off ] || say "drenyra-engram $version was published before signed provenance (v0.9.0); checksum verified only"
+elif [ "$provenance" != off ] && command -v "$gh_cli" >/dev/null 2>&1 && "$gh_cli" auth status --hostname github.com >/dev/null 2>&1; then
 	gh_ready=true
 fi
 if [ "$gh_ready" = true ]; then
 	# Pin the signer to the release workflow, not just the repository.
 	if ! verify_out=$(cd "$tmp" && "$gh_cli" attestation verify "$archive" -R "$repo" \
 		--signer-workflow "$signer_workflow" --hostname github.com 2>&1); then
-		die "provenance verification failed for $archive: $verify_out"
+		die "provenance verification failed for $archive: $verify_out
+If this is a transient GitHub API error, retry. To install without the provenance check, set DRENYRA_ENGRAM_VERIFY_PROVENANCE=off."
 	fi
 	say "verified signed provenance for $archive"
+elif [ "$pre_provenance" = true ]; then
+	:
 elif [ "$provenance" = required ]; then
 	die "DRENYRA_ENGRAM_VERIFY_PROVENANCE=required requires an authenticated gh CLI ($gh_cli)"
 elif [ "$provenance" = auto ]; then
