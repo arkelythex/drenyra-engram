@@ -42,13 +42,14 @@ and this project adheres to the version policy in [RELEASING.md](RELEASING.md).
   at user scope and installs the Drenyra Engram plugin through the official
   `claude` CLI. Defaults to `~/.drenyra-engram/engram.db` and `enforce`;
   validates every flag before any side effect; `--print` executes nothing.
-
 - Claude Code plugin and marketplace (`plugin/claude-code`,
   `.claude-plugin/marketplace.json`): the `accounting-memory` skill and a
   SessionStart hook.
 - `drenyra-engram hook session-start`: prints the accounting memory protocol
   for agent session-start hooks; opens no store.
-
+- `scripts/install.sh`: one-line installer for Linux and macOS. HTTPS only;
+  verifies the archive SHA-256 against `checksums.txt` and installs nothing on
+  any failure.
 - `golangci-lint` gate (`.golangci.yml`, Go Lint CI job) with a zero-issue
   baseline.
 

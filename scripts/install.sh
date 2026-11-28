@@ -1,0 +1,103 @@
+#!/bin/sh
+# Drenyra Engram installer for Linux and macOS.
+#
+#   curl -fsSL https://raw.githubusercontent.com/arkelythex/drenyra-engram/main/scripts/install.sh | sh
+#
+# Downloads a release archive over HTTPS, verifies its SHA-256 against the
+# release's checksums.txt, and installs the drenyra-engram binary. It fails
+# closed: a missing checksum entry, a checksum mismatch, a failed download, or
+# an invalid version installs nothing. Windows: use the .zip from the releases
+# page (docs/INSTALLATION.md).
+#
+# Environment:
+#   DRENYRA_ENGRAM_VERSION       release to install, e.g. 0.9.0 (default: latest)
+#   DRENYRA_ENGRAM_INSTALL_DIR   target directory (default: $HOME/.local/bin)
+#   DRENYRA_ENGRAM_RELEASE_BASE  releases URL (default: the GitHub releases page)
+set -eu
+
+releases="${DRENYRA_ENGRAM_RELEASE_BASE:-https://github.com/arkelythex/drenyra-engram/releases}"
+install_dir="${DRENYRA_ENGRAM_INSTALL_DIR:-${HOME:?HOME is not set}/.local/bin}"
+version="${DRENYRA_ENGRAM_VERSION:-}"
+
+say() { printf 'drenyra-engram install: %s\n' "$*" >&2; }
+die() {
+	say "error: $*"
+	exit 1
+}
+need() { command -v "$1" >/dev/null 2>&1 || die "missing required command: $1"; }
+# HTTPS only, TLS 1.2+, fail on HTTP errors, follow redirects.
+fetch() { curl --proto '=https' --tlsv1.2 -fsSL "$@"; }
+
+need curl
+need tar
+need uname
+need mktemp
+
+case "$(uname -s)" in
+Linux) os=linux ;;
+Darwin) os=darwin ;;
+*) die "unsupported OS: $(uname -s) (Windows: use the .zip from the releases page)" ;;
+esac
+case "$(uname -m)" in
+x86_64 | amd64) arch=amd64 ;;
+aarch64 | arm64) arch=arm64 ;;
+*) die "unsupported architecture: $(uname -m)" ;;
+esac
+
+if command -v sha256sum >/dev/null 2>&1; then
+	sha256() { sha256sum "$1" | cut -d ' ' -f 1; }
+elif command -v shasum >/dev/null 2>&1; then
+	sha256() { shasum -a 256 "$1" | cut -d ' ' -f 1; }
+else
+	die "missing required command: sha256sum or shasum"
+fi
+
+if [ -n "$version" ]; then
+	version="${version#v}"
+	case "$version" in
+	'' | *[!0-9A-Za-z.+-]*) die "invalid version: '${DRENYRA_ENGRAM_VERSION}'" ;;
+	esac
+else
+	latest_url=$(fetch -I -o /dev/null -w '%{url_effective}' "$releases/latest") ||
+		die "cannot resolve the latest release from $releases/latest"
+	version="${latest_url##*/}"
+	version="${version#v}"
+	case "$version" in
+	'' | *[!0-9A-Za-z.+-]*) die "invalid latest release tag in $latest_url" ;;
+	esac
+fi
+
+archive="drenyra-engram_${version}_${os}_${arch}.tar.gz"
+base="$releases/download/v$version"
+tmp=$(mktemp -d)
+staged=""
+# Remove the download directory and any half-written staged binary on every
+# exit path, including interrupts.
+trap 'rm -rf "$tmp"; [ -z "$staged" ] || rm -f "$staged"' EXIT
+trap 'exit 1' INT TERM
+
+fetch -o "$tmp/$archive" "$base/$archive" || die "download failed: $base/$archive"
+fetch -o "$tmp/checksums.txt" "$base/checksums.txt" || die "download failed: $base/checksums.txt"
+
+expected=$(awk -v f="$archive" '$2 == f || $2 == "*" f { print $1; exit }' "$tmp/checksums.txt")
+[ -n "$expected" ] || die "no checksum for $archive in checksums.txt"
+actual=$(sha256 "$tmp/$archive")
+[ "$expected" = "$actual" ] || die "checksum mismatch for $archive (expected $expected, got $actual)"
+
+tar -xzf "$tmp/$archive" -C "$tmp" drenyra-engram || die "archive $archive does not contain drenyra-engram"
+
+target="$install_dir/drenyra-engram"
+[ ! -d "$target" ] || die "$target is a directory; remove it or choose another DRENYRA_ENGRAM_INSTALL_DIR"
+mkdir -p "$install_dir" || die "cannot create $install_dir"
+staged="$install_dir/.drenyra-engram.install.$$"
+cp "$tmp/drenyra-engram" "$staged" || die "cannot write to $install_dir"
+chmod 0755 "$staged" || die "cannot make $staged executable"
+mv -f "$staged" "$target" || die "cannot install into $install_dir"
+staged=""
+
+say "installed drenyra-engram $version to $target"
+case ":${PATH:-}:" in
+*":$install_dir:"*) ;;
+*) say "add $install_dir to your PATH" ;;
+esac
+say "next: drenyra-engram setup claude-code"

@@ -12,6 +12,27 @@ See [COMPATIBILITY.md](COMPATIBILITY.md) for supported platforms and versions.
 - Any **MCP-capable agent** to consume the engine (Claude, pi, OpenCode,
   Gemini CLI, Codex, …) — see [CONSUMING.md](CONSUMING.md).
 
+## One-line install (Linux and macOS)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/arkelythex/drenyra-engram/main/scripts/install.sh | sh
+```
+
+[`scripts/install.sh`](../scripts/install.sh) downloads the latest release
+archive for your OS and architecture over HTTPS, verifies its SHA-256 against
+the release's `checksums.txt`, and installs `drenyra-engram` into
+`~/.local/bin`. It fails closed and installs nothing on a failed download, a
+missing checksum entry, or a checksum mismatch. Read the script before piping
+it to a shell if your policy requires it.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `DRENYRA_ENGRAM_VERSION` | latest release | Version to install, for example `0.9.0` |
+| `DRENYRA_ENGRAM_INSTALL_DIR` | `~/.local/bin` | Target directory |
+| `DRENYRA_ENGRAM_RELEASE_BASE` | GitHub releases page | Releases URL (HTTPS only), for mirrors |
+
+On Windows, use the `.zip` from [release binaries](#release-binaries).
+
 ## Install from source
 
 ```bash

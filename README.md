@@ -95,8 +95,15 @@ turn a claimed identity into approval authority, and
 
 ## Start in 60 seconds
 
-You need Go 1.26 or later and `curl`. Build the binary from a clone, then run
-every adapter against a throwaway workspace with synthetic data:
+Install the latest release (Linux and macOS; checksum-verified, details in
+[installation](docs/INSTALLATION.md)):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/arkelythex/drenyra-engram/main/scripts/install.sh | sh
+```
+
+To see every adapter work, build from a clone (Go 1.26 or later and `curl`)
+and run the examples against a throwaway workspace with synthetic data:
 
 ```bash
 git clone https://github.com/arkelythex/drenyra-engram.git
