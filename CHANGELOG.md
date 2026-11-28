@@ -38,6 +38,11 @@ and this project adheres to the version policy in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- `scripts/install.sh` verifies the archive's Sigstore-signed SLSA provenance
+  with `gh attestation verify` when an authenticated `gh` CLI is available
+  (`DRENYRA_ENGRAM_VERIFY_PROVENANCE=auto|required|off`); a failed check
+  installs nothing (#84).
+
 - `drenyra-engram setup claude-code`: registers the MCP server with Claude Code
   at user scope and installs the Drenyra Engram plugin through the official
   `claude` CLI. Defaults to `~/.drenyra-engram/engram.db` and `enforce`;

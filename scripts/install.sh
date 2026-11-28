@@ -4,20 +4,29 @@
 #   curl -fsSL https://raw.githubusercontent.com/arkelythex/drenyra-engram/main/scripts/install.sh | sh
 #
 # Downloads a release archive over HTTPS, verifies its SHA-256 against the
-# release's checksums.txt, and installs the drenyra-engram binary. It fails
-# closed: a missing checksum entry, a checksum mismatch, a failed download, or
-# an invalid version installs nothing. Windows: use the .zip from the releases
+# release's checksums.txt, verifies its signed SLSA provenance with the gh CLI
+# when available, and installs the drenyra-engram binary. It fails closed: a
+# missing checksum entry, a checksum mismatch, a failed provenance check, a
+# failed download, or an invalid version installs nothing. Windows: use the .zip from the releases
 # page (docs/INSTALLATION.md).
 #
 # Environment:
 #   DRENYRA_ENGRAM_VERSION       release to install, e.g. 0.9.0 (default: latest)
 #   DRENYRA_ENGRAM_INSTALL_DIR   target directory (default: $HOME/.local/bin)
 #   DRENYRA_ENGRAM_RELEASE_BASE  releases URL (default: the GitHub releases page)
+#   DRENYRA_ENGRAM_VERIFY_PROVENANCE
+#                                auto (default): verify the signed provenance when
+#                                an authenticated gh CLI is available; required:
+#                                gh must verify it; off: skip
+#   DRENYRA_ENGRAM_GH            gh CLI to use (default: gh on PATH)
 set -eu
 
 releases="${DRENYRA_ENGRAM_RELEASE_BASE:-https://github.com/arkelythex/drenyra-engram/releases}"
 install_dir="${DRENYRA_ENGRAM_INSTALL_DIR:-${HOME:?HOME is not set}/.local/bin}"
 version="${DRENYRA_ENGRAM_VERSION:-}"
+provenance="${DRENYRA_ENGRAM_VERIFY_PROVENANCE:-auto}"
+gh_cli="${DRENYRA_ENGRAM_GH:-gh}"
+repo="arkelythex/drenyra-engram"
 
 say() { printf 'drenyra-engram install: %s\n' "$*" >&2; }
 die() {
@@ -27,6 +36,11 @@ die() {
 need() { command -v "$1" >/dev/null 2>&1 || die "missing required command: $1"; }
 # HTTPS only, TLS 1.2+, fail on HTTP errors, follow redirects.
 fetch() { curl --proto '=https' --tlsv1.2 -fsSL "$@"; }
+
+case "$provenance" in
+auto | required | off) ;;
+*) die "DRENYRA_ENGRAM_VERIFY_PROVENANCE must be auto, required, or off, got '$provenance'" ;;
+esac
 
 need curl
 need tar
@@ -83,6 +97,24 @@ expected=$(awk -v f="$archive" '$2 == f || $2 == "*" f { print $1; exit }' "$tmp
 [ -n "$expected" ] || die "no checksum for $archive in checksums.txt"
 actual=$(sha256 "$tmp/$archive")
 [ "$expected" = "$actual" ] || die "checksum mismatch for $archive (expected $expected, got $actual)"
+
+# The checksum proves integrity against checksums.txt from the same release;
+# the Sigstore-signed SLSA provenance proves the archive was built by this
+# repository's release workflow.
+gh_ready=false
+if [ "$provenance" != off ] && command -v "$gh_cli" >/dev/null 2>&1 && "$gh_cli" auth status >/dev/null 2>&1; then
+	gh_ready=true
+fi
+if [ "$gh_ready" = true ]; then
+	if ! verify_out=$(cd "$tmp" && "$gh_cli" attestation verify "$archive" -R "$repo" 2>&1); then
+		die "provenance verification failed for $archive: $verify_out"
+	fi
+	say "verified signed provenance for $archive"
+elif [ "$provenance" = required ]; then
+	die "DRENYRA_ENGRAM_VERIFY_PROVENANCE=required requires an authenticated gh CLI ($gh_cli)"
+elif [ "$provenance" = auto ]; then
+	say "provenance not verified (no authenticated gh CLI); checksum verified. To check it: gh attestation verify $archive -R $repo"
+fi
 
 tar -xzf "$tmp/$archive" -C "$tmp" drenyra-engram || die "archive $archive does not contain drenyra-engram"
 

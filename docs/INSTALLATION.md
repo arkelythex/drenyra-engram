@@ -20,9 +20,13 @@ curl -fsSL https://raw.githubusercontent.com/arkelythex/drenyra-engram/main/scri
 
 [`scripts/install.sh`](../scripts/install.sh) downloads the latest release
 archive for your OS and architecture over HTTPS, verifies its SHA-256 against
-the release's `checksums.txt`, and installs `drenyra-engram` into
-`~/.local/bin`. It fails closed and installs nothing on a failed download, a
-missing checksum entry, or a checksum mismatch. Read the script before piping
+the release's `checksums.txt`, verifies the archive's Sigstore-signed SLSA
+provenance when an authenticated [`gh`](https://cli.github.com/) CLI is
+available, and installs `drenyra-engram` into `~/.local/bin`. It fails closed
+and installs nothing on a failed download, a missing checksum entry, a
+checksum mismatch, or a failed provenance check. The checksum alone proves the
+archive matches its release's `checksums.txt`; the provenance proves the
+release workflow of this repository built it. Read the script before piping
 it to a shell if your policy requires it.
 
 | Variable | Default | Meaning |
@@ -30,6 +34,11 @@ it to a shell if your policy requires it.
 | `DRENYRA_ENGRAM_VERSION` | latest release | Version to install, for example `0.9.0` |
 | `DRENYRA_ENGRAM_INSTALL_DIR` | `~/.local/bin` | Target directory |
 | `DRENYRA_ENGRAM_RELEASE_BASE` | GitHub releases page | Releases URL (HTTPS only), for mirrors |
+| `DRENYRA_ENGRAM_VERIFY_PROVENANCE` | `auto` | `auto`: verify when `gh` is installed and authenticated, otherwise say it was skipped; `required`: `gh` must verify it; `off`: skip |
+| `DRENYRA_ENGRAM_GH` | `gh` on `PATH` | The `gh` CLI to use for the provenance check |
+
+To check a manually downloaded archive:
+`gh attestation verify drenyra-engram_<version>_<os>_<arch>.tar.gz -R arkelythex/drenyra-engram`.
 
 On Windows, use the `.zip` from [release binaries](#release-binaries).
 

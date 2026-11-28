@@ -107,6 +107,8 @@ func runInstaller(t *testing.T, rel *fakeRelease, installDir string, extraEnv ..
 		"CURL_CA_BUNDLE="+rel.caBundle,
 		"DRENYRA_ENGRAM_RELEASE_BASE="+rel.server.URL+"/releases",
 		"DRENYRA_ENGRAM_INSTALL_DIR="+installDir,
+		// Never reach the developer's real, possibly authenticated gh CLI.
+		"DRENYRA_ENGRAM_GH="+filepath.Join(t.TempDir(), "no-gh"),
 	)
 	cmd.Env = append(cmd.Env, extraEnv...)
 	var stdout, stderr strings.Builder
@@ -359,4 +361,121 @@ func TestInstallScriptRejectsBareV(t *testing.T) {
 		t.Fatalf("an invalid version must fail before any download, requested %v", rel.requested())
 	}
 	assertNotInstalled(t, dir)
+}
+
+// fakeGH writes a gh stand-in: `auth status` exits authExit, `attestation
+// verify` exits verifyExit, and every invocation is logged one per line.
+func fakeGH(t *testing.T, authExit, verifyExit int) (bin, log string) {
+	t.Helper()
+	dir := t.TempDir()
+	bin = filepath.Join(dir, "gh")
+	log = filepath.Join(dir, "gh.log")
+	script := fmt.Sprintf("#!/bin/sh\necho \"$*\" >> '%s'\n"+
+		"case \"$1 $2\" in\n"+
+		"'auth status') exit %d ;;\n"+
+		"'attestation verify') [ %d -eq 0 ] || echo 'fake verification failure' >&2; exit %d ;;\n"+
+		"esac\nexit 2\n", log, authExit, verifyExit, verifyExit)
+	if err := os.WriteFile(bin, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	return bin, log
+}
+
+func ghCalls(t *testing.T, log string) string {
+	t.Helper()
+	raw, err := os.ReadFile(log)
+	if os.IsNotExist(err) {
+		return ""
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(raw)
+}
+
+func TestInstallScriptVerifiesProvenanceWhenGHAuthenticated(t *testing.T) {
+	skipUnlessInstallerHost(t)
+	rel := newFakeRelease(t, validChecksums)
+	gh, log := fakeGH(t, 0, 0)
+	dir := filepath.Join(t.TempDir(), "bin")
+	_, stderr, code := runInstaller(t, rel, dir, "DRENYRA_ENGRAM_VERSION=1.2.3", "DRENYRA_ENGRAM_GH="+gh)
+	if code != 0 {
+		t.Fatalf("exit = %d, stderr:\n%s", code, stderr)
+	}
+	assertInstalled(t, dir)
+	calls := ghCalls(t, log)
+	want := fmt.Sprintf("attestation verify drenyra-engram_1.2.3_%s_%s.tar.gz -R arkelythex/drenyra-engram", runtime.GOOS, runtime.GOARCH)
+	if !strings.Contains(calls, want) {
+		t.Fatalf("gh calls = %q, want %q", calls, want)
+	}
+	if !strings.Contains(stderr, "verified signed provenance") {
+		t.Fatalf("stderr must report the verified provenance, got %q", stderr)
+	}
+}
+
+func TestInstallScriptFailedProvenanceInstallsNothing(t *testing.T) {
+	skipUnlessInstallerHost(t)
+	for _, mode := range []string{"auto", "required"} {
+		t.Run(mode, func(t *testing.T) {
+			rel := newFakeRelease(t, validChecksums)
+			gh, _ := fakeGH(t, 0, 1)
+			dir := filepath.Join(t.TempDir(), "bin")
+			_, stderr, code := runInstaller(t, rel, dir, "DRENYRA_ENGRAM_VERSION=1.2.3", "DRENYRA_ENGRAM_GH="+gh, "DRENYRA_ENGRAM_VERIFY_PROVENANCE="+mode)
+			if code != 1 || !strings.Contains(stderr, "provenance verification failed") || !strings.Contains(stderr, "fake verification failure") {
+				t.Fatalf("exit %d stderr %q, want a fail-closed provenance error relaying gh output", code, stderr)
+			}
+			assertNotInstalled(t, dir)
+		})
+	}
+}
+
+func TestInstallScriptRequiredProvenanceNeedsGH(t *testing.T) {
+	skipUnlessInstallerHost(t)
+	rel := newFakeRelease(t, validChecksums)
+	dir := filepath.Join(t.TempDir(), "bin")
+	unauthenticated, _ := fakeGH(t, 1, 0)
+	for _, ghEnv := range []string{"DRENYRA_ENGRAM_GH=" + filepath.Join(t.TempDir(), "missing-gh"), "DRENYRA_ENGRAM_GH=" + unauthenticated} {
+		_, stderr, code := runInstaller(t, rel, dir, "DRENYRA_ENGRAM_VERSION=1.2.3", "DRENYRA_ENGRAM_VERIFY_PROVENANCE=required", ghEnv)
+		if code != 1 || !strings.Contains(stderr, "requires an authenticated gh CLI") {
+			t.Fatalf("%s: exit %d stderr %q", ghEnv, code, stderr)
+		}
+		assertNotInstalled(t, dir)
+	}
+}
+
+func TestInstallScriptAutoProvenanceSkipsWithoutAuthenticatedGH(t *testing.T) {
+	skipUnlessInstallerHost(t)
+	rel := newFakeRelease(t, validChecksums)
+	gh, log := fakeGH(t, 1, 0)
+	dir := filepath.Join(t.TempDir(), "bin")
+	_, stderr, code := runInstaller(t, rel, dir, "DRENYRA_ENGRAM_VERSION=1.2.3", "DRENYRA_ENGRAM_GH="+gh)
+	if code != 0 {
+		t.Fatalf("exit = %d, stderr %q", code, stderr)
+	}
+	assertInstalled(t, dir)
+	if strings.Contains(ghCalls(t, log), "attestation") {
+		t.Fatalf("an unauthenticated gh must not be asked to verify, calls %q", ghCalls(t, log))
+	}
+	if !strings.Contains(stderr, "provenance not verified") {
+		t.Fatalf("stderr must say provenance was not verified, got %q", stderr)
+	}
+}
+
+func TestInstallScriptProvenanceOffAndInvalidMode(t *testing.T) {
+	skipUnlessInstallerHost(t)
+	rel := newFakeRelease(t, validChecksums)
+	gh, log := fakeGH(t, 0, 1)
+	dir := filepath.Join(t.TempDir(), "bin")
+	_, stderr, code := runInstaller(t, rel, dir, "DRENYRA_ENGRAM_VERSION=1.2.3", "DRENYRA_ENGRAM_GH="+gh, "DRENYRA_ENGRAM_VERIFY_PROVENANCE=off")
+	if code != 0 || ghCalls(t, log) != "" {
+		t.Fatalf("off must never call gh: exit %d calls %q stderr %q", code, ghCalls(t, log), stderr)
+	}
+	assertInstalled(t, dir)
+
+	dir2 := filepath.Join(t.TempDir(), "bin")
+	_, stderr, code = runInstaller(t, rel, dir2, "DRENYRA_ENGRAM_VERSION=1.2.3", "DRENYRA_ENGRAM_VERIFY_PROVENANCE=maybe")
+	if code != 1 || !strings.Contains(stderr, "DRENYRA_ENGRAM_VERIFY_PROVENANCE must be auto, required, or off") {
+		t.Fatalf("invalid mode: exit %d stderr %q", code, stderr)
+	}
+	assertNotInstalled(t, dir2)
 }
