@@ -10,10 +10,10 @@
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| Latest Go engine tag | `v0.9.0` (2026-10-27), schema v17 | `git tag -l`; [CHANGELOG `v0.9.0`](CHANGELOG.md#v090--2026-10-27-github-release) |
-| Earlier Go engine tags | `v0.2.0`, `v0.2.1` | `git tag -l` |
+| Latest Go engine tag | `v0.10.0` (2026-11-28), schema v18 | `git tag -l`; [CHANGELOG `v0.10.0`](CHANGELOG.md#v0100--2026-11-28-github-release) |
+| Earlier Go engine tags | `v0.2.0`, `v0.2.1`, `v0.9.0` | `git tag -l` |
 | Milestones v0.3.0 – v0.8.0 | Delivered, **never tagged on their own**; they shipped inside `v0.9.0` | [CHANGELOG `v0.9.0`](CHANGELOG.md#v090--2026-10-27-github-release) |
-| Fiscal runtime foundations (schema v18) | Implemented, **unreleased** | [CHANGELOG `[Unreleased]`](CHANGELOG.md#unreleased) |
+| Fiscal runtime foundations (schema v18) | Released in `v0.10.0`; verification and rollout evidence complete | [CHANGELOG `v0.10.0`](CHANGELOG.md#v0100--2026-11-28-github-release) · [rollout](docs/FISCAL-ROLLOUT.md) |
 | TypeScript reference package | `0.0.1-prealpha.x` track, independent of engine tags | [RELEASING.md](RELEASING.md#version-policy) |
 
 > **Version nomenclature (frozen):** `v0.3.0` is the Accounting Memory Kernel.
@@ -50,7 +50,7 @@ out of this roadmap without loss; see
 | `v0.9.0` Review Workspace | Engine-side review queue, review detail, authenticated reject/return, anti-rubber-stamp gates (schema v13); tagged 2026-10-27 | [v0.9.0](CHANGELOG.md#v090--2026-10-27-github-release) |
 | Readiness evidence slices (2026-08) | Search baseline benchmark, comprobante adapter contract, reconstructible-close fixture, fuzz/restore/corruption drills, key-compromise response, reconstructibility surface | [v0.9.0 entry](CHANGELOG.md#v090--2026-10-27-github-release) |
 | Identity, tenancy, and encryption slices | Stateless OIDC access tokens, identity→scope binding, `tenant list`/`consolidate`, opt-in per-tenant content encryption, `encrypt`, required `confidence` (schema v17) | [v0.9.0 entry](CHANGELOG.md#v090--2026-10-27-github-release) |
-| Fiscal runtime foundations (schema v18) | Fiscal scope binding v1, immutable act-evidence linkage, `DRENYRA_FISCAL_RUNTIME_MODE`; **unreleased** | [Unreleased](CHANGELOG.md#unreleased) |
+| `v0.10.0` Fiscal runtime foundations (schema v18) | Fiscal scope binding v1, immutable act-evidence linkage, `DRENYRA_FISCAL_RUNTIME_MODE`, rollout evidence; Claude Code setup and installer provenance; tagged 2026-11-28 | [v0.10.0](CHANGELOG.md#v0100--2026-11-28-github-release) |
 
 ## Next outcomes
 
@@ -59,11 +59,12 @@ the [changelog](CHANGELOG.md) says so.
 
 ### Release and rollout
 
-- [ ] Tag a release that includes the fiscal runtime foundations (schema v18).
-      Until then `v0.9.0` is the latest installable engine. The runtime mode
-      defaults to `shadow`, which fails every company-scoped protected write
-      closed; the rollout needs an explicit operator decision per deployment
-      (see [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md#runtime-mode)).
+- [x] Tag a release that includes the fiscal runtime foundations (schema v18):
+      `v0.10.0`. The runtime mode defaults to `shadow`, which fails every
+      company-scoped protected write closed; the rollout needs an explicit
+      operator decision per deployment (see [docs/FISCAL-ROLLOUT.md](docs/FISCAL-ROLLOUT.md)).
+- [ ] Repeat fiscal binding enforcement in the TypeScript in-memory reference
+      store (design follow-up; the Go store is the authority).
 - [ ] Materiality-aware period views (open since v0.4.0).
 
 ### Production identity (advances G-4)

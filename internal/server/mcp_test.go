@@ -128,8 +128,8 @@ func TestMCPInitialize(t *testing.T) {
 // builds override engineVersion through goreleaser's -X ldflag, which only
 // works on a string var — never a const.
 func TestEngineVersionDefault(t *testing.T) {
-	if engineVersion != "0.9.0" {
-		t.Fatalf("engineVersion = %q, want 0.9.0 (the current release)", engineVersion)
+	if engineVersion != "0.10.0" {
+		t.Fatalf("engineVersion = %q, want 0.10.0 (the current release)", engineVersion)
 	}
 }
 

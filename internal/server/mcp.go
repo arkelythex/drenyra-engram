@@ -51,7 +51,7 @@ const latestProtocolVersion = "2025-06-18"
 // builds can stamp the tag through goreleaser's
 // -X github.com/arkelythex/drenyra-engram/internal/server.engineVersion ldflag;
 // a plain source build reports the default below.
-var engineVersion = "0.9.0"
+var engineVersion = "0.10.0"
 
 // ──────────────────────────────────────────────
 // JSON-RPC 2.0 wire shapes
