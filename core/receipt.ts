@@ -13,8 +13,8 @@
  * KEY DERIVATION NOTE (cross-runtime parity): Node's
  * `generateKeyPairSync("ed25519", { seed })` is NOT RFC 8032 compliant — it
  * derives a different public key than Go's `ed25519.NewKeyFromSeed` for the
- * same seed. This module therefore imports the seed as a JWK `d` value, which
- * makes OpenSSL re-derive the RFC 8032 public key — byte-identical with Go.
+ * same seed. This module therefore imports the seed as RFC 8410 PKCS#8 DER,
+ * which makes OpenSSL derive the RFC 8032 public key — byte-identical with Go.
  */
 import {
 	createHash,
