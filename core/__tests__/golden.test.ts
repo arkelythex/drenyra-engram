@@ -884,7 +884,7 @@ describe("shared golden vectors (Go ↔ TS parity)", () => {
 					).toBe(vec.unsignedEnvelopeBytes);
 
 					// AC10: Node signs the SAME bytes with the seed via the RFC 8032
-					// JWK path (the same path core/receipt.ts uses) - the deterministic
+					// PKCS#8 path (the same path core/receipt.ts uses) - the deterministic
 					// signature equals Go's pinned signature and the signed envelope
 					// matches the vector's claim byte-for-byte.
 					const { receipt: signed, publicKey: signedPublicKey } = signReceipt(

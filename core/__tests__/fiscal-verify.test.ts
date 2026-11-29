@@ -6,11 +6,9 @@
  * TestVerifyFiscalScopeBinding* suite case-for-case for Go↔TS semantic
  * parity.
  *
- * Deliberately isolated from verify.test.ts: that file's top-level fixtures
- * call signReceipt/NodeSeedSigner, which crash with "Invalid JWK OKP key"
- * under this environment's Node version (a confirmed pre-existing,
- * unrelated failure — see apply-progress.md). These tests exercise only the
- * PURE fiscal classifier, which needs no signing key material at all.
+ * Kept separate from verify.test.ts: these tests exercise only the PURE
+ * fiscal classifier, which needs no signing key material at all. (The split
+ * originally isolated them from a Node 26 signing failure, fixed in #83.)
  */
 import { describe, expect, it } from "vitest";
 
