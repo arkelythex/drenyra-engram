@@ -136,6 +136,8 @@ Accounting software earns trust through precise boundaries, reproducible workflo
 
 Branch `chore/project-excellence-foundations` was originally restacked on `origin/main` at `bbfad20`. The published review path is now existing #57, fiscal slice 6 (#58), then documentation #59-#67. Original PRs #35-#39 are preserved, not silently closed. A later non-pruning fetch found `origin/main` at `9972039` after externally merged #68-#70; fiscal slices 1-4 are now contained in main. See `git-delivery-recovery.md` for the guarded cleanup audit.
 
+**Update 2026-11-28:** #71 (merge `73a327b`, 2026-10-29) carried fiscal slice 6 (#58's head `4f256ec`) and this whole documentation stack (#67's head `6e57f93`) into `main`. Every branch of #58–#67 has zero commits ahead of `main`; those PRs are superseded in content, and the statements below that no merge was performed describe the state before #71. Final fiscal evidence: `docs/decisions/fiscal-runtime-foundations-verification-history.md`.
+
 | Task | Commit |
 | --- | --- |
 | DOC-011 sync/search test stores | a0e48e1 |
@@ -221,6 +223,8 @@ The single candidate pass (job 17) preserved the final file tree and produced ca
 No split branches or replacement PRs were published, and the existing green remote snapshots remain unchanged. Candidate metadata is retained only in `.git/odd-doc-split-plan.json`. No size exception is presumed. A user decision is required on permitting coordinated link/section reorganization or accepting the remaining cohesive overages; do not repeat the failed slicing check without an authorized change.
 
 ## Next step
+
+Superseded on 2026-11-28: this feature reached `main` through #71 (see the update under Commits and delivery). The paragraph below is the historical next step.
 
 Publication and the ordering repair are complete, and fresh CI passed all ten corrected snapshots (#58-#67, job 16 exit 0). This is not merge acceptance. Resolve the live reviewer-model selection and resume native lineage `review-a1c054860cb98751` with fresh bound STATUS. The last capture still selected unavailable `openai/gpt-6.1-terra` despite the saved OpenAI profile correction. Accept or split oversized slices before merging in dependency order; Docker execution and Node 26 crypto failures remain explicit limitations.
 

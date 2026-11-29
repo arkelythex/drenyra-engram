@@ -35,6 +35,11 @@ and this project adheres to the version policy in [RELEASING.md](RELEASING.md).
   `docs/decisions/`. No active `openspec/` tree remains. ODD is the only workflow;
   historical IDs, external program links, golden vectors, and contracts are
   unchanged. This does not assert that every fiscal PR is merged or complete.
+- Closed the fiscal runtime foundations feature: Slices 1–6 are in `main`
+  (#57, #68–#71) and Slice 7 adds rollout evidence. The final verification run,
+  the slice-to-merge boundaries, and a trace from each requirement to its tests
+  are in `docs/decisions/fiscal-runtime-foundations-verification-history.md`.
+  `fiscal-onboarding-journey` is unblock-ready, not implemented.
 
 ### Added
 
