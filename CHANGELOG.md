@@ -27,6 +27,12 @@ and this project adheres to the version policy in [RELEASING.md](RELEASING.md).
 
 ## [Unreleased]
 
+### Added
+
+- `drenyra-engram version` (also `--version`, `-v`) prints the engine version,
+  the same value the MCP `serverInfo` reports. The usage banner now shows that
+  version instead of the stale "v0.2 Go foundation" text.
+
 ## [v0.10.0] — 2026-11-28 (GitHub release)
 
 Fiscal runtime foundations (schema v18), Claude Code agent integration, and

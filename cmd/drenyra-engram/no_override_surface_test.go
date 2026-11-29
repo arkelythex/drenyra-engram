@@ -108,6 +108,9 @@ var cliDispatchPaths = []cliPath{
 	{name: "rule impact", path: []string{"rule", "impact"}},
 	{name: "hook session-start", path: []string{"hook", "session-start"}},
 	{name: "setup claude-code", path: []string{"setup", "claude-code"}},
+	{name: "version", path: []string{"version"}},
+	{name: "--version", path: []string{"--version"}},
+	{name: "-v", path: []string{"-v"}},
 }
 
 // forbiddenCLISpellings are the normalized override-equivalent flag names. The
