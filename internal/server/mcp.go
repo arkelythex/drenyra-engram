@@ -53,6 +53,10 @@ const latestProtocolVersion = "2025-06-18"
 // a plain source build reports the default below.
 var engineVersion = "0.10.0"
 
+// EngineVersion returns the engine version this binary reports, so the CLI
+// and the MCP serverInfo can never disagree.
+func EngineVersion() string { return engineVersion }
+
 // ──────────────────────────────────────────────
 // JSON-RPC 2.0 wire shapes
 // ──────────────────────────────────────────────

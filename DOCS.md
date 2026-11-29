@@ -76,6 +76,7 @@ drenyra-engram <command> [flags]     JSON output · exit codes 0 ok / 1 runtime 
 
 | Command | Purpose |
 | --- | --- |
+| `version` | Engine version (also `--version`, `-v`); same value as the MCP `serverInfo` |
 | `save` / `record` | Upsert an observation (new immutable revision); fiscal effects → `pending_review` |
 | `search` | Scope-first token-overlap search (`--any` for broader recall) |
 | `context` | Current memory per chain for a scope |

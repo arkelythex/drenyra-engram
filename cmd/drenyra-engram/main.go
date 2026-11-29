@@ -137,6 +137,8 @@ func run(args []string) int {
 		return cmdHook(args[1:])
 	case "setup":
 		return cmdSetup(args[1:])
+	case "version", "--version", "-v":
+		return cmdVersion(args[1:])
 	case "help", "-h", "--help":
 		printUsage(os.Stdout)
 		return 0
@@ -4198,10 +4200,29 @@ func cliReviewPrincipal(st *store.SQLiteStore) (auth.VerifiedApprovalPrincipal, 
 	})
 }
 
-func printUsage(w *os.File) {
-	fmt.Fprintln(w, `drenyra-engram — institutional accounting memory engine (v0.2 Go foundation)
+// cmdVersion prints the engine version, the same value the MCP serverInfo
+// reports (release builds stamp it through goreleaser's -X ldflag).
+func cmdVersion(args []string) int {
+	fs := flag.NewFlagSet("version", flag.ContinueOnError)
+	fs.Usage = func() { fmt.Fprintln(fs.Output(), "usage: drenyra-engram version") }
+	if err := fs.Parse(args); err != nil {
+		if err == flag.ErrHelp {
+			return 0
+		}
+		return 2
+	}
+	if fs.NArg() != 0 {
+		fmt.Fprintln(os.Stderr, "drenyra-engram: version takes no arguments")
+		return 2
+	}
+	fmt.Println("drenyra-engram " + server.EngineVersion())
+	return 0
+}
 
-Usage:
+func printUsage(w *os.File) {
+	fmt.Fprintf(w, "drenyra-engram — institutional accounting memory engine (v%s)\n\n", server.EngineVersion())
+	fmt.Fprintln(w, `Usage:
+  drenyra-engram version   (also --version, -v)
   drenyra-engram save <json-file> [--db <path>]
   drenyra-engram record <json-file> [--db <path>]
   drenyra-engram search <query> --company <ruc> [--period <YYYYMM>] [--any] [--db <path>]

@@ -78,6 +78,7 @@ source build.
 ## Verify the install
 
 ```bash
+drenyra-engram version           # engine version (matches the release tag)
 drenyra-engram doctor            # store health + schema version
 drenyra-engram save --help       # surface help
 ```
