@@ -108,6 +108,8 @@ bun run test core/__tests__/golden.test.ts
 
 Never "fix" a failing vector by regenerating expected values from one implementation; decide which side is wrong and fix that side. A new `contract` value needs a `case` in `TestGoldenVectorsGo`, otherwise it fails with `unknown golden contract`.
 
+The signed receipt vectors and the fiscal binding vectors are frozen: `TestFrozenGoldenVectorsAreUnchanged` (`internal/core/golden_freeze_test.go`) pins their SHA-256 and fails when one changes, even if both implementations change with it. Changing one is a contract change: add a new versioned vector instead of editing a pinned file.
+
 The TypeScript suite runs on Node 26 (the `test` CI job) and Node 22 (the `package` CI job). Ed25519 seeds are imported as RFC 8410 PKCS#8 DER, which both versions accept; the earlier JWK import failed on Node 26 (#45).
 
 ## Documentation checks
