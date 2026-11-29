@@ -13,7 +13,7 @@ and this project adheres to the version policy in [RELEASING.md](RELEASING.md).
   is available as a tagged release.
 - **A dated `v…` heading with "tag" or "GitHub release"** is a Go engine release
   that exists as a git tag. The tags in this repository are `v0.2.0`, `v0.2.1`,
-  and `v0.9.0` (`git tag -l`).
+  `v0.9.0`, and `v0.10.0` (`git tag -l`).
 - **A `v…` heading marked "not tagged"** records a milestone that was delivered
   but never tagged on its own; it shipped inside the first tag that follows it
   (see the `v0.9.0` entry).
@@ -26,6 +26,14 @@ and this project adheres to the version policy in [RELEASING.md](RELEASING.md).
   contracts under [`contracts/`](contracts/README.md).
 
 ## [Unreleased]
+
+## [v0.10.0] — 2026-11-28 (GitHub release)
+
+Fiscal runtime foundations (schema v18), Claude Code agent integration, and
+installer provenance verification. Runtime writes now depend on
+`DRENYRA_FISCAL_RUNTIME_MODE`: unset means `shadow`, which refuses every
+company-scoped protected write. Choose a mode before upgrading; see
+[docs/FISCAL-ROLLOUT.md](docs/FISCAL-ROLLOUT.md).
 
 ### Workflow
 
@@ -809,7 +817,8 @@ reconciliations, period-over-period comparison and automatic agent context.
   - Pre-alpha: contracts beyond the frozen-for-0.1 semantics are not frozen; relations, sync, and surfaces (MCP/CLI/HTTP/TUI) are planned in the ROADMAP.
   - Version policy: `0.0.1-prealpha.x` until the first frozen contract, then `0.1.0`.
 
-[Unreleased]: https://github.com/arkelythex/drenyra-engram/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/arkelythex/drenyra-engram/compare/v0.10.0...HEAD
+[v0.10.0]: https://github.com/arkelythex/drenyra-engram/compare/v0.9.0...v0.10.0
 [v0.9.0]: https://github.com/arkelythex/drenyra-engram/compare/v0.2.1...v0.9.0
 [v0.2.1]: https://github.com/arkelythex/drenyra-engram/compare/v0.2.0...v0.2.1
 [v0.2.0]: https://github.com/arkelythex/drenyra-engram/releases/tag/v0.2.0

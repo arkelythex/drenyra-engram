@@ -31,7 +31,7 @@ it to a shell if your policy requires it.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `DRENYRA_ENGRAM_VERSION` | latest release | Version to install, for example `0.9.0` |
+| `DRENYRA_ENGRAM_VERSION` | latest release | Version to install, for example `0.10.0` |
 | `DRENYRA_ENGRAM_INSTALL_DIR` | `~/.local/bin` | Target directory |
 | `DRENYRA_ENGRAM_RELEASE_BASE` | GitHub releases page | Releases URL (HTTPS only), for mirrors |
 | `DRENYRA_ENGRAM_VERIFY_PROVENANCE` | `auto` | `auto`: verify when `gh` is installed and authenticated, otherwise say it was skipped; `required`: `gh` must verify it; `off`: skip. Releases before v0.9.0 carry no provenance: `auto` installs them on the checksum alone and says so, `required` refuses them |
@@ -61,8 +61,8 @@ Each release publishes `drenyra-engram_<version>_<os>_<arch>.tar.gz`
 `arm64`, a `checksums.txt`, and an SPDX SBOM per archive.
 
 ```bash
-# Example: linux/amd64, release v0.9.0
-version=0.9.0
+# Example: linux/amd64, release v0.10.0
+version=0.10.0
 base=https://github.com/arkelythex/drenyra-engram/releases/download/v$version
 curl -fsSLO "$base/drenyra-engram_${version}_linux_amd64.tar.gz"
 curl -fsSLO "$base/checksums.txt"

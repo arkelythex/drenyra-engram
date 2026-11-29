@@ -124,10 +124,10 @@ assigned. Post-0.1 versions follow Semantic Versioning.
 - Published history is in the [changelog](../CHANGELOG.md); planned work and
   readiness gates are in the [roadmap](../ROADMAP.md). This page does not
   duplicate them.
-- Git tags in the repository today: `v0.2.0`, `v0.2.1`, `v0.9.0`. Treat
+- Git tags in the repository today: `v0.2.0`, `v0.2.1`, `v0.9.0`, `v0.10.0`. Treat
   [RELEASING.md](../RELEASING.md) and the GitHub releases page as the authority
   for what is published. Release builds stamp the engine version reported in
   MCP `serverInfo` from the tag (`.goreleaser.yml` ldflag on
-  `internal/server.engineVersion`); a source build reports the default `0.9.0`.
+  `internal/server.engineVersion`); a source build reports the default `0.10.0`.
 - No compliance, certification, production-readiness, cloud, ERP, or SUNAT
   integration claim is made by this repository.
