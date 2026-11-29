@@ -269,7 +269,7 @@ describe("v0.5.0 parity fixture (Go↔TS shared vectors)", () => {
 	it("pins the shared seed, derived public key and receipt consts", () => {
 		expect(fixture.name).toBe("v05-parity");
 		expect(fixture.seed).toBe(PARITY_SEED_HEX);
-		// RFC 8032 seed derivation is byte-identical with Go (JWK `d` import).
+		// RFC 8032 seed derivation is byte-identical with Go (PKCS#8 DER import).
 		const signer = new NodeSeedSigner(Buffer.from(PARITY_SEED_HEX, "hex"));
 		expect(Buffer.from(signer.publicKey).toString("base64")).toBe(
 			fixture.publicKey,

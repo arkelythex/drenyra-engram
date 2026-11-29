@@ -4,8 +4,8 @@
  *
  * ReceiptSigner mirror tests (v0.4.0 Step 3 keys commit) — the TS counterpart
  * of `internal/receipts/signer_test.go`: the store-facing signing surface. The
- * default NodeSeedSigner derives an RFC 8032 keypair from a 32-byte seed (JWK
- * `d` import, byte-identical with Go), produces a SignedReceipt that
+ * default NodeSeedSigner derives an RFC 8032 keypair from a 32-byte seed (PKCS#8
+ * DER import, byte-identical with Go), produces a SignedReceipt that
  * verifyReceipt accepts, chains on the previous receipt hash, and fails closed
  * when the key is revoked. The in-memory store receives the signer at
  * construction (the Go CLI owns the 0600 keyring file — the mirror holds no
