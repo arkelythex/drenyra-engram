@@ -81,7 +81,7 @@ drenyra-engram <command> [flags]     JSON output · exit codes 0 ok / 1 runtime 
 | `context` | Current memory per chain for a scope |
 | `timeline` | Revision history of one topic key in a scope |
 | `compare` | Identity/scope/content deltas + relation verdict |
-| `doctor` | Store health: schema guards, counts, object findings, purge lifecycle, `fiscalRuntimeMode` |
+| `doctor` | Store health: schema guards, counts, object findings, purge lifecycle, `fiscalRuntimeMode`. `--fiscal-inventory` prints the read-only legacy/v1 classification counts instead (CLI only; see [fiscal rollout](docs/FISCAL-ROLLOUT.md)) |
 | `approve` | Authenticated human gate (session token + exact envelope hash) |
 | `reject` / `void` / `supersede` | End a review / annul without successor / route readers to `--target` |
 | `link-evidence` | Link evidence references to a memory |

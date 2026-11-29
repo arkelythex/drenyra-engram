@@ -247,15 +247,17 @@ func (s *SQLiteStore) resolveFiscalAuditAnchor(ctx context.Context, auditRefType
 }
 
 type FiscalInventoryReport struct {
-	LegacyCount, V1Count, UnverifiableCount int
-	InvalidLegacyRUCCount                   int
-	InvalidLegacyOpaqueIDs                  []string
+	LegacyCount            int      `json:"legacyCount"`
+	V1Count                int      `json:"v1Count"`
+	UnverifiableCount      int      `json:"unverifiableCount"`
+	InvalidLegacyRUCCount  int      `json:"invalidLegacyRucCount"`
+	InvalidLegacyOpaqueIDs []string `json:"invalidLegacyOpaqueIds"`
 	// Truncated is true when the scan hit fiscalInventoryMaxScan before
 	// exhausting the company-scope observations table: the counts above cover
 	// only the first fiscalInventoryMaxScan rows (ordered by id), never a
 	// silent, unmarked partial result. See fiscalInventoryMaxScan's doc
 	// comment for why this is a hard cap rather than real pagination.
-	Truncated bool
+	Truncated bool `json:"truncated"`
 }
 
 // fiscalInventoryMaxScan bounds FiscalInventory's single-call cost (design.md

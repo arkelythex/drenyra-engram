@@ -446,8 +446,9 @@ func cmdDoctor(args []string) int {
 	objects := fs.String("objects", "", "WORM evidence object root (default <dir-of-db>/objects or $DRENYRA_ENGRAM_OBJECTS)")
 	drillCopy := fs.String("drill-copy", "", "marked drill copy for the FULL diagnostic path (mutually exclusive with --db; requires --snapshot-manifest)")
 	manifest := fs.String("snapshot-manifest", "", "drill manifest (the adjacent <copy>.drenyra-drill.json marker) for --drill-copy")
+	fiscalInventory := fs.Bool("fiscal-inventory", false, "print the read-only legacy/v1 fiscal classification inventory (counts and opaque ids) instead of the health report")
 	fs.Usage = func() {
-		fmt.Fprintln(fs.Output(), "usage: drenyra-engram doctor [--db <path>] [--objects <dir>] | doctor --drill-copy <copy.db> --snapshot-manifest <manifest.json>")
+		fmt.Fprintln(fs.Output(), "usage: drenyra-engram doctor [--db <path>] [--objects <dir>] [--fiscal-inventory] | doctor --drill-copy <copy.db> --snapshot-manifest <manifest.json>")
 	}
 	if err := fs.Parse(reorderFlags(args, map[string]bool{"--db": true, "--objects": true, "--drill-copy": true, "--snapshot-manifest": true})); err != nil {
 		if err == flag.ErrHelp {
@@ -471,6 +472,10 @@ func cmdDoctor(args []string) int {
 		}
 	})
 	if *drillCopy != "" || *manifest != "" {
+		if *fiscalInventory {
+			fmt.Fprintf(os.Stderr, "drenyra-engram: --fiscal-inventory cannot be combined with --drill-copy (the inventory reads the live store)\n")
+			return 2
+		}
 		if *drillCopy == "" || *manifest == "" {
 			fmt.Fprintf(os.Stderr, "drenyra-engram: DRILL_COPY_REQUIRED: --drill-copy and --snapshot-manifest must be used together\n")
 			return 2
@@ -496,6 +501,21 @@ func cmdDoctor(args []string) int {
 		return fail("%v", err)
 	}
 	defer func() { _ = st.Close() }()
+
+	// The inventory stays CLI-only: Doctor is also served over HTTP and MCP,
+	// and the inventory counts span every tenant in the store file.
+	if *fiscalInventory {
+		inventory, err := st.FiscalInventory(context.Background())
+		if err != nil {
+			return fail("%v", err)
+		}
+		if inventory.InvalidLegacyOpaqueIDs == nil {
+			inventory.InvalidLegacyOpaqueIDs = []string{}
+		}
+		return emit(struct {
+			FiscalInventory store.FiscalInventoryReport `json:"fiscalInventory"`
+		}{inventory})
+	}
 
 	report, err := st.Doctor(context.Background(), store.DoctorOptions{Mode: store.ModeRoutine})
 	if err != nil {

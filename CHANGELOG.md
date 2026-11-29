@@ -38,6 +38,14 @@ and this project adheres to the version policy in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- `drenyra-engram doctor --fiscal-inventory` prints the read-only legacy/v1
+  fiscal classification inventory (counts and opaque identifiers, never RUCs).
+  It is CLI-only: `doctor` over HTTP and MCP is unchanged.
+- [`docs/FISCAL-ROLLOUT.md`](docs/FISCAL-ROLLOUT.md): record classification,
+  runtime modes and their defaults, rollout order, rollback, and the blocked
+  onboarding consumer.
+- `TestFrozenGoldenVectorsAreUnchanged` pins the SHA-256 of the signed receipt
+  and fiscal binding golden vectors.
 - `scripts/install.sh` verifies the archive's Sigstore-signed SLSA provenance
   with `gh attestation verify` when an authenticated `gh` CLI is available
   (`DRENYRA_ENGRAM_VERIFY_PROVENANCE=auto|required|off`); a failed check

@@ -65,7 +65,8 @@ Release builds come from [`.goreleaser.yml`](../.goreleaser.yml) with
 - Runtime write behavior depends on `DRENYRA_FISCAL_RUNTIME_MODE`
   (`shadow` by default, `enforce`, `legacy_compat`, `read_only`). The modes are
   described in [Troubleshooting](TROUBLESHOOTING.md#runtime-mode) and
-  [DOCS.md](../DOCS.md#environment-variables).
+  [DOCS.md](../DOCS.md#environment-variables); the rollout order and safe rollback are in
+  [Fiscal rollout and rollback](FISCAL-ROLLOUT.md).
 
 ## MCP
 

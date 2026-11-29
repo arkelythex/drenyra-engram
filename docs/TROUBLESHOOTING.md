@@ -53,6 +53,7 @@ export DRENYRA_FISCAL_RUNTIME_MODE=enforce
 ```
 
 `drenyra-engram doctor` reports the active mode as `fiscalRuntimeMode`.
+Moving from legacy to v1 writes follows [Fiscal rollout and rollback](FISCAL-ROLLOUT.md).
 
 ### `SCOPE_BINDING_REQUIRED` under `enforce`
 
