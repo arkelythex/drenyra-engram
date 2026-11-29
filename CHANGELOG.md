@@ -35,9 +35,22 @@ and this project adheres to the version policy in [RELEASING.md](RELEASING.md).
   `docs/decisions/`. No active `openspec/` tree remains. ODD is the only workflow;
   historical IDs, external program links, golden vectors, and contracts are
   unchanged. This does not assert that every fiscal PR is merged or complete.
+- Closed the fiscal runtime foundations feature: Slices 1–6 are in `main`
+  (#57, #68–#71) and Slice 7 adds rollout evidence. The final verification run,
+  the slice-to-merge boundaries, and a trace from each requirement to its tests
+  are in `docs/decisions/fiscal-runtime-foundations-verification-history.md`.
+  `fiscal-onboarding-journey` is unblock-ready, not implemented.
 
 ### Added
 
+- `drenyra-engram doctor --fiscal-inventory` prints the read-only legacy/v1
+  fiscal classification inventory (counts and opaque identifiers, never RUCs).
+  It is CLI-only: `doctor` over HTTP and MCP is unchanged.
+- [`docs/FISCAL-ROLLOUT.md`](docs/FISCAL-ROLLOUT.md): record classification,
+  runtime modes and their defaults, rollout order, rollback, and the blocked
+  onboarding consumer.
+- `TestFrozenGoldenVectorsAreUnchanged` pins the SHA-256 of the signed receipt
+  and fiscal binding golden vectors.
 - `scripts/install.sh` verifies the archive's Sigstore-signed SLSA provenance
   with `gh attestation verify` when an authenticated `gh` CLI is available
   (`DRENYRA_ENGRAM_VERIFY_PROVENANCE=auto|required|off`); a failed check

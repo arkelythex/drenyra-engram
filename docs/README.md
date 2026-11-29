@@ -31,6 +31,7 @@ package is a reference mirror for contract parity
 - [Installation](INSTALLATION.md) — source, release-binary, and container paths.
 - [Connecting agents and programs](CONSUMING.md) — MCP clients, HTTP, and CLI.
 - [Troubleshooting](TROUBLESHOOTING.md) — messages mapped to recovery steps.
+- [Fiscal rollout and rollback](FISCAL-ROLLOUT.md) — move a store from legacy to v1 fiscal bindings, and back out safely.
 - [Key compromise response](security/key-compromise-response.md) — what to do if a signing key is exposed.
 - [Releasing](../RELEASING.md) — release process for maintainers.
 

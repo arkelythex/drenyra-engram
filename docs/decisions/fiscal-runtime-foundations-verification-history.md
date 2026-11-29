@@ -531,3 +531,67 @@ The corrected candidate (target `sha256:74366e67...`, lineage `review-8ef2d7e4da
 - [x] Select the chain strategy or explicitly approve a documented size exception before launching apply; retain the ask-on-risk decision in the delivery record. <!-- sdd-owner: parent --> — resolved 2026-09-14: `auto-chain` delivery, `stacked-to-main` chain strategy (recorded in `tasks.md`'s Review Workload Forecast table).
 - [ ] Start or reuse one bounded review per approved delivery slice after implementation and before delivery gating. <!-- sdd-owner: parent -->
 - [ ] Confirm all seven slices have native attempt acquisition, focused evidence, clean changed-path boundaries, and no unresolved receipt hard stop before verification/archive. <!-- sdd-owner: parent -->
+
+## Final verification — Slice 7 and F8 (2026-11-28)
+
+Recorded under ODD on branch `feat/fiscal-slice-7-closure`, off `origin/main` @ `2fbd227`. It closes the Slice 7 rows and the parent reconciliation above. The unchecked lifecycle rows above are retired-workflow ceremony and are not ODD gates (see `odd/tasks/fiscal-runtime-foundations.md`, L4).
+
+### Delivery boundaries (F7.5)
+
+Every fiscal branch is contained in `main`: `git rev-list --count origin/main..origin/feat/fiscal-runtime-restacked-slice-N` is 0 for N = 1–6.
+
+| Slice | Reached `main` through | Merge commit |
+| --- | --- | --- |
+| 1 — contract and pure canonical foundation | #69 (ancestor of its head) | `fe2cab5` |
+| 2 — additive persistence, migration, inventory, modes | #69 | `fe2cab5` |
+| 3 — envelope linkage and store enforcement | #70 | `8dff23f` |
+| 4 — services, protected reads, verification, parity | #68 | `9972039` |
+| 5 — authenticated approval and acknowledgements | #57 | `234ac76` |
+| 6 — public CLI/HTTP/MCP adapters, runtime gate | #71 (contains #58's head `4f256ec`) | `73a327b` |
+| 7 — rollout evidence | this branch | see the feature document |
+
+Rollback boundaries are each merge commit above; Slice 6's rollback notes earlier in this record still apply. Original PRs #35–#39 and drafts #58–#67 are superseded in content by these merges.
+
+### Verification run (F7.3)
+
+Tree `011b937` (go1.27.4, Node v26.13.1, bun 1.4.0):
+
+| Command | Result |
+| --- | --- |
+| `bun run typecheck` | exit 0 |
+| `go vet ./...` | exit 0 |
+| `gofmt -l .` | empty |
+| `golangci-lint run ./...` | 0 issues |
+| `go test -count=1 ./...` | exit 0 (all packages ok) |
+| `go test ./internal/core -run 'TestGoldenVectorsGo\|TestFrozenGoldenVectorsAreUnchanged'` | exit 0 |
+| `bun run test` | 29 files, 413 tests passed |
+| `go test -race -timeout 1500s` (CI form) | exit 0: 9 packages ok, 0 `DATA RACE` reports |
+
+A first `-race` run without `-timeout` hit Go's default 10-minute limit in `internal/store` and `internal/server` with zero `DATA RACE` reports; CI already sets `-timeout 1500s` for that reason (`.github/workflows/go.yml`).
+
+`compliance:sire-gate` and `compliance:sire-repro` are not applicable: they are defined in the `drenyra-gpui` repository, not here.
+
+Receipt continuity: `testdata/golden/receipt-ed25519-v1.json` last changed in `fe38ff2` (2026-08-10), before any fiscal slice, and `TestFrozenGoldenVectorsAreUnchanged` now pins it with the other receipt and fiscal binding vectors.
+
+### Requirement trace (F7.4)
+
+| Requirement (spec.md) | Evidence |
+| --- | --- |
+| Canonical SUNAT RUC validation | `TestIsValidRUC`, `TestFiscalRUCGolden` (vector `fiscal-ruc-v1.json`), `core/__tests__/fiscal-scope.test.ts` |
+| RUC validation precedes protected work | `TestCLIApproveInvalidFiscalScopeFailsBeforeStoreOpen`, `TestCLISeedLocalDevRejectsChecksumInvalidRUC`, `TestDecodeFiscalScopeV1JSONFailsClosed` |
+| Versioned ten-element fiscal operation scope | `TestFiscalScopeV1EveryElementIsBound`, `TestDecodeFiscalScopeV1JSONRejectsInvalidUTF8`, `contracts/fiscal-scope-v1.md` |
+| Deterministic cross-runtime binding bytes and hash | `TestFiscalScopeV1Golden`, `TestCanonicalFiscalScopeBytesUsesUTF8ByteLength`, `TestGoldenVectorsGo` + `core/__tests__/golden.test.ts` on `fiscal-scope-v1.json` |
+| Persisted binding and store-authoritative enforcement | `TestApproveMemoryDirectBypassDeniedForV1BoundMemory`, `TestSupersedeDirectBypassOfV1BoundSubjectDenied`, `TestApproveMemoryFiscalIntentAxisMismatchFailsClosed`, `TestBoundSaveIntoClosedPeriodFailsWithZeroFiscalState` |
+| Public versioned binding input and compatibility | `TestDecodeFiscalWriteIntentJSONIsTheSharedSeam`, `TestCLIApproveWithFiscalScopeSucceeds`, `TestHTTPApprovalWithFiscalScopeAndReviewChecksSucceeds` |
+| Authenticated professional approval acknowledgements | `TestApproveMemoryFiscalReviewChecksTriState`, `TestReviewAcknowledgementStates`, `TestCLIApproveMaterialWithoutAcknowledgementsFailsClosed`, `TestHTTPApprovalMaterialWithoutReviewChecksFailsClosed`, `TestApproveMemoryFiscalIdempotencyConflictOnDifferentBinding` |
+| Receipts, audit, and offline verification remain compatible | `TestCanonicalReceiptPayloadRoundTripAcrossFrozenVersions`, `TestFrozenGoldenVectorsAreUnchanged`, `TestVerifyFiscalScopeBindingCompleteEvidencePasses`, `TestVerifyFiscalScopeBindingFailureCases`, `TestVerifyServiceMemoryFiscalLayerLegacySkipped`, `TestFiscalBindingEvidenceDetectsUnresolvedAuditAnchor` |
+| Legacy classification, additive migration, and rollout gates | `TestMigrationV18IsAdditiveAndFailsClosed`, `TestFiscalPersistenceInventoryAndImmutability`, `TestFiscalRuntimeModesAndDowngradeRefusal`, `TestEnforceModeAllowsV1DeniesLegacyThroughSave`, `TestFiscalInventoryCapsAndReportsTruncation`, `TestDoctorFiscalInventoryReportsClassificationCounts`, operator guide `docs/FISCAL-ROLLOUT.md` |
+| Fiscal guardrails remain invariants | `TestCrossTenantMatrix`, `TestCrossTenantMutationNoSideEffect`, `TestVerifyFiscalScopeBindingNeverDisclosesForeignValues`, `TestBoundSaveIntoClosedPeriodFailsWithZeroFiscalState`, `TestCLISeedLocalDevRejectedInProduction`; integer-cent money via the golden vectors. "No external SUNAT lookup" is structural (validation is a pure checksum, no network client), checked by inspection, not by a test. |
+
+**Known gap (design, not spec):** the design's "TypeScript mirror" row expects the in-memory TypeScript store to repeat binding enforcement. `store/memory-store.ts` has no fiscal write path. The spec's cross-runtime obligations are met — the RUC validator, binding bytes and hash, and verification classification all have Go↔TS parity — and the spec makes the Go store the final authority. Repeating enforcement in the TypeScript reference store is open follow-up work, not claimed here.
+
+Every listed test ran green in the verification run above. Verification output ends with `Accounting correctness: NOT ASSERTED`; this trace asserts implementation evidence only, never accounting correctness, taxpayer existence, or business authorization.
+
+### Consumer handoff (F7.5)
+
+`fiscal-onboarding-journey` exists only as the unpushed local branch `docs/fiscal-onboarding-journey` (planning documents, no code). With this report it is unblock-ready: it may start once a maintainer accepts this verification, and it must consume production binding persistence, the validator, and the public professional path. Its implementation is not changed here.
